@@ -1,0 +1,251 @@
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ property_name }}</p>
+    <h1>Owners</h1>
+    <p class="sub">
+      Every property owner on {{ property_name }}. Set up a new one, or open one
+      to work inside it.
+    </p>
+  </div>
+  <div class="actions">
+    <button class="btn primary" (click)="openOwnerModal()">
+      <span class="material-symbols-outlined">add</span> New owner
+    </button>
+  </div>
+</div>
+
+<div class="grid">
+  @for (o of owners(); track o.id) {
+    <article class="card">
+      <div class="card-head">
+        <span class="badge">{{ getInitials(o.name) }}</span>
+        <div class="who">
+          <div class="name">{{ o.name }}</div>
+          <div>{{ o.city }}</div>
+        </div>
+        @if (o.is_active) {
+          <span class="status">Active</span>
+        }
+      </div>
+
+      <div class="stats">
+        <div>
+          <strong>{{ o.total_buildings }}</strong
+          ><span>buildings</span>
+        </div>
+        <div>
+          <strong>{{ o.total_units }}</strong
+          ><span>units</span>
+        </div>
+        <div>
+          <strong>{{ o.total_users }}</strong
+          ><span>logins</span>
+        </div>
+      </div>
+    </article>
+  } @empty {
+    <p class="empty">No owners yet. Create One</p>
+  }
+</div>
+
+@if (showOwnerModal()) {
+  <div class="modal-backdrop" (click)="closeOwnerModal()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add new owner</h2>
+        <button type="button" class="modal-close" (click)="closeOwnerModal()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="ownerForm" (ngSubmit)="saveOwner()" novalidate>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ownerName">Company Name *</label>
+              <input
+                id="ownerName"
+                type="text"
+                formControlName="name"
+                placeholder="Enter Company Name"
+              />
+            </div>
+
+            @if (
+              ownerForm.controls.name.touched &&
+              ownerForm.controls.name.hasError("required")
+            ) {
+              <small class="error-message">Company Name is required.</small>
+            }
+
+            <div class="form-group">
+              <label for="ownerLegal">Legal Company Name</label>
+              <input
+                id="ownerLegal"
+                type="text"
+                formControlName="legal_name"
+                placeholder="Registered / legal name"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ownerContact">Contact person</label>
+              <input
+                id="ownerContact"
+                type="text"
+                formControlName="contact_person"
+                placeholder="Contact person"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="ownerPhone">Phone</label>
+              <input
+                id="ownerPhone"
+                type="tel"
+                formControlName="phone"
+                placeholder="Phone number"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ownerEmail">Email</label>
+              <input
+                id="ownerEmail"
+                type="email"
+                formControlName="email"
+                placeholder="owner@example.com"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="ownerWhatsapp">WhatsApp number</label>
+              <input
+                id="ownerWhatsapp"
+                type="tel"
+                formControlName="whatsapp_number"
+                placeholder="WhatsApp number"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ownerGstin">GSTIN</label>
+              <input
+                id="ownerGstin"
+                type="text"
+                maxlength="15"
+                formControlName="gstin"
+                placeholder="15-character GSTIN"
+              />
+            </div>
+
+            @if (
+              ownerForm.controls.gstin.touched &&
+              ownerForm.controls.gstin.hasError("pattern")
+            ) {
+              <small class="error-message">Please enter a valid GSTIN.</small>
+            }
+
+            <div class="form-group">
+              <label for="ownerPan">PAN</label>
+              <input
+                id="ownerPan"
+                type="text"
+                maxlength="10"
+                formControlName="pan"
+                placeholder="ABCDE1234F"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ownerAddress">Address</label>
+            <textarea
+              id="ownerAddress"
+              rows="2"
+              formControlName="address"
+              placeholder="Enter address"
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ownerCity">City *</label>
+              <input
+                id="ownerCity"
+                type="text"
+                formControlName="city"
+                placeholder="Enter city"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="ownerUpi">UPI ID</label>
+              <input
+                id="ownerUpi"
+                type="text"
+                formControlName="upi_id"
+                placeholder="name@bank"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ownerDueDay">Rent due day (1–31)</label>
+              <input
+                id="ownerDueDay"
+                type="number"
+                min="1"
+                max="31"
+                formControlName="rent_due_day"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="ownerLateFee">Late fee (₹)</label>
+              <input
+                id="ownerLateFee"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="late_fee"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ownerTheme">Theme</label>
+              <select id="ownerTheme" formControlName="theme">
+                <option value="willow">Willow</option>
+                <option value="sunrise">Sunrise</option>
+              </select>
+            </div>
+
+            <div class="form-group form-check">
+              <label>
+                <input type="checkbox" formControlName="is_active" />
+                Active
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" (click)="closeOwnerModal()">
+            Cancel
+          </button>
+
+          <button type="submit" class="btn primary">Create owner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

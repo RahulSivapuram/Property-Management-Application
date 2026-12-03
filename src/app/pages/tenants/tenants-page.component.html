@@ -1,0 +1,219 @@
+<div class="w-full pb-10">
+  <!-- Header -->
+  <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2
+        class="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#a8203d]"
+      >
+        Property
+      </h2>
+      <h1 class="mb-1 text-3xl font-bold text-gray-900">Tenants</h1>
+      <p class="text-xs text-gray-500">{{ subtitle() }}</p>
+    </div>
+
+    @if (selectedBuilding()) {
+      <button type="button" [class]="ui.btnPrimary" (click)="openAdd()">
+        <app-icon name="Plus" [size]="14" /> Add a tenant
+      </button>
+    } @else {
+      <p class="mt-6 text-[11px] text-gray-400">
+        Pick a building at the top to add a tenant.
+      </p>
+    }
+  </div>
+
+  @if (notice(); as msg) {
+    <p
+      class="mb-3 rounded-lg bg-red-50 px-3 py-2 text-[11px] font-medium text-red-700"
+      role="alert"
+    >
+      {{ msg }}
+    </p>
+  }
+
+  <section
+    class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
+  >
+    <!-- Search + status tabs -->
+    <div class="flex flex-wrap items-center gap-3 border-b border-gray-100 p-3">
+      <label class="relative min-w-[220px] flex-1">
+        <span
+          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+        >
+          <app-icon name="Search" [size]="14" />
+        </span>
+        <input
+          type="search"
+          [value]="query()"
+          (input)="onSearch($event)"
+          placeholder="Search name, phone, unit, company"
+          class="w-full rounded-lg border border-gray-100 bg-gray-50 py-2 pl-9 pr-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#a8203d] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#a8203d]/20"
+        />
+      </label>
+
+      <div class="flex gap-1 rounded-lg bg-gray-100 p-1">
+        @for (f of filters; track f.value) {
+          <button
+            type="button"
+            [class]="tabClass(f.value)"
+            (click)="status.set(f.value)"
+          >
+            {{ f.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[900px] text-left text-xs">
+        <thead>
+          <tr
+            class="bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500"
+          >
+            @for (h of headers; track h.label) {
+              <th scope="col" [class]="'px-4 py-3 ' + h.align">
+                {{ h.label }}
+              </th>
+            }
+            <th scope="col" class="px-4 py-3">
+              <span class="sr-only">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.tenant.id) {
+            <tr class="border-t border-gray-100 hover:bg-gray-50/60">
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <span
+                    [class]="
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold text-white ' +
+                      avatarClass(row.tenant.name)
+                    "
+                    aria-hidden="true"
+                    >{{ initials(row.tenant.name) }}</span
+                  >
+                  <div>
+                    <p class="font-bold text-gray-900">{{ row.tenant.name }}</p>
+                    <p class="text-[10px] text-gray-400">
+                      {{ row.tenant.mobile }}
+                    </p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <p class="font-bold text-gray-900">{{ row.unit }}</p>
+                <p class="text-[10px] text-gray-400">{{ row.building }}</p>
+              </td>
+              <td
+                class="px-4 py-3 text-right tabular-nums font-medium text-gray-900"
+                title="Rent plus maintenance"
+              >
+                {{ formatInr(total(row.tenant)) }}
+              </td>
+              <td class="px-4 py-3 text-gray-700">
+                <p>{{ formatDate(row.tenant.leaseStart) }}</p>
+                <p class="text-[10px] text-gray-400">
+                  to {{ formatDate(row.tenant.leaseEnd) }}
+                </p>
+              </td>
+              <td class="px-4 py-3 text-right tabular-nums">
+                @if (row.tenant.status !== "active") {
+                  <span class="text-gray-400">-</span>
+                } @else if (row.tenant.pendingAmount > 0) {
+                  <span class="font-bold text-red-600">{{
+                    formatInr(row.tenant.pendingAmount)
+                  }}</span>
+                } @else {
+                  <span class="font-semibold text-emerald-600">Clear</span>
+                }
+              </td>
+              <td class="px-4 py-3">
+                <span
+                  [class]="
+                    'inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ' +
+                    pill[row.tenant.status].cls
+                  "
+                >
+                  {{ pill[row.tenant.status].label }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex items-center justify-end gap-3">
+                  @if (row.tenant.status === "draft") {
+                    <button
+                      type="button"
+                      class="text-[11px] font-semibold text-[#a8203d] hover:underline"
+                      (click)="activate(row.tenant)"
+                    >
+                      Activate
+                    </button>
+                  }
+                  <!-- } @else if (row.tenant.status === 'active') {
+                    <button type="button" class="text-[11px] font-semibold text-gray-500 hover:text-red-600 hover:underline" (click)="endLease(row.tenant)">End lease</button>
+                  } -->
+                  <button
+                    type="button"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#25D366] text-white hover:bg-[#1fb857] focus:outline-none focus:ring-2 focus:ring-[#25D366]/40"
+                    [attr.aria-label]="
+                      'Message ' + row.tenant.name + ' on WhatsApp'
+                    "
+                    (click)="openWhatsapp(row.tenant, row.unit, row.building)"
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.3.4-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                colspan="7"
+                class="px-4 py-14 text-center text-sm text-gray-400"
+              >
+                @if (counts().total === 0) {
+                  No tenants yet.
+                } @else {
+                  No tenants match your search or filter.
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="border-t border-gray-100 px-4 py-2.5 text-[11px] text-gray-400">
+      Showing {{ rows().length }} of {{ counts().total }} tenants
+    </p>
+  </section>
+</div>
+
+@if (dialog() === "add") {
+  <app-add-tenant-dialog
+    [options]="vacantOptions()"
+    [error]="dialogError()"
+    (save)="onAdd($event)"
+    (cancel)="dialog.set(null)"
+  />
+}
+
+@if (whatsapp(); as w) {
+  <app-whatsapp-dialog
+    [mobile]="w.mobile"
+    [message]="w.message"
+    (cancel)="whatsapp.set(null)"
+    (sent)="whatsapp.set(null)"
+  />
+}

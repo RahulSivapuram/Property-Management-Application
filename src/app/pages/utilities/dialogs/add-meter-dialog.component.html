@@ -1,0 +1,118 @@
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/40 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="add-meter-title"
+>
+  <form class="flex max-h-[92vh] w-full max-w-xl flex-col rounded-2xl bg-white shadow-2xl" (submit)="$event.preventDefault(); submit()">
+    <!-- Header -->
+    <div class="flex items-start justify-between px-5 pt-5">
+      <div>
+        <h2 id="add-meter-title" class="text-sm font-bold text-gray-900">Add a meter</h2>
+        <p class="mt-0.5 text-[11px] text-gray-500">A unit's meter bills its tenant. A common-area meter becomes the building's expense.</p>
+      </div>
+      <button type="button" aria-label="Close" class="-mr-1 rounded-md px-2 text-lg leading-none text-gray-400 hover:text-gray-700" (click)="cancel.emit()">×</button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+      @if (error(); as msg) {
+        <p class="rounded-lg bg-red-50 px-3 py-2 text-[11px] font-medium text-red-700" role="alert">{{ msg }}</p>
+      }
+
+      <div>
+        <span [class]="lbl">Type</span>
+        <div class="inline-flex gap-1 rounded-lg bg-gray-100 p-1">
+          @for (k of kinds; track k.value) {
+            <button
+              type="button"
+              [attr.aria-pressed]="form().kind === k.value"
+              [class]="
+                'rounded-md px-4 py-1.5 text-[11px] font-semibold transition-colors ' +
+                (form().kind === k.value ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800')
+              "
+              (click)="setKind(k.value)"
+            >{{ k.label }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-x-3 gap-y-4">
+        <div>
+          <label for="m-building" [class]="lbl">Building <span class="text-red-600">*</span></label>
+          <select id="m-building" [class]="fld" (change)="onBuilding($event)">
+            @for (b of buildings(); track b.id) {
+              <option [value]="b.id" [selected]="b.id === form().buildingId">{{ b.name }}</option>
+            }
+          </select>
+          @if (showErrors() && errs()['buildingId']; as m) { <p [class]="errCls">{{ m }}</p> }
+        </div>
+
+        <div>
+          <span [class]="lbl">Where</span>
+          <div class="flex gap-1 rounded-lg bg-gray-100 p-1">
+            @for (w of [{ v: 'common', l: 'Common area' }, { v: 'unit', l: 'A unit' }]; track w.v) {
+              <button
+                type="button"
+                [attr.aria-pressed]="form().where === w.v"
+                [class]="
+                  'flex-1 rounded-md px-3 py-1.5 text-[11px] font-semibold transition-colors ' +
+                  (form().where === w.v ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800')
+                "
+                (click)="setWhere($any(w.v))"
+              >{{ w.l }}</button>
+            }
+          </div>
+        </div>
+
+        @if (form().where === 'unit') {
+          <div class="col-span-2">
+            <label for="m-unit" [class]="lbl">Unit <span class="text-red-600">*</span></label>
+            <select id="m-unit" [class]="fld" (change)="onUnit($event)">
+              <option value="" [selected]="!form().unitId">Pick a unit</option>
+              @for (u of unitChoices(); track u.id) {
+                <option [value]="u.id" [selected]="u.id === form().unitId">{{ u.number }}</option>
+              }
+            </select>
+            @if (showErrors() && errs()['unitId']; as m) { <p [class]="errCls">{{ m }}</p> }
+          </div>
+        }
+
+        <div>
+          <label for="m-name" [class]="lbl">Meter name <span class="text-red-600">*</span></label>
+          <input id="m-name" type="text" [class]="fld" placeholder="TS-A101" [value]="form().name" (input)="onText('name', $event)" />
+          @if (showErrors() && errs()['name']; as m) { <p [class]="errCls">{{ m }}</p> }
+        </div>
+        <div>
+          <label for="m-serial" [class]="lbl">Meter ID <span class="text-red-600">*</span></label>
+          <input id="m-serial" type="text" [class]="fld" placeholder="MTR-0011" [value]="form().serial" (input)="onText('serial', $event)" />
+          @if (showErrors() && errs()['serial']; as m) { <p [class]="errCls">{{ m }}</p> }
+        </div>
+
+        <div>
+          <label for="m-rate" [class]="lbl">Rate per unit (₹) <span class="text-red-600">*</span></label>
+          <input id="m-rate" type="number" min="0" step="0.01" [class]="fld" [value]="form().ratePerUnit" (input)="onText('ratePerUnit', $event)" />
+          @if (showErrors() && errs()['ratePerUnit']; as m) { <p [class]="errCls">{{ m }}</p> }
+        </div>
+        <div>
+          <label for="m-fixed" [class]="lbl">Fixed charge per month (₹)</label>
+          <input id="m-fixed" type="number" min="0" [class]="fld" [value]="form().fixedCharge" (input)="onText('fixedCharge', $event)" />
+          @if (showErrors() && errs()['fixedCharge']; as m) { <p [class]="errCls">{{ m }}</p> }
+        </div>
+
+        <div class="col-span-2">
+          <label for="m-open" [class]="lbl">Reading on the meter now <span class="text-red-600">*</span></label>
+          <input id="m-open" type="number" min="0" [class]="fld" [value]="form().openingReading" (input)="onText('openingReading', $event)" />
+          @if (showErrors() && errs()['openingReading']; as m) { <p [class]="errCls">{{ m }}</p> }
+          <p class="mt-1 text-[10px] text-gray-400">The first bill starts from this reading.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
+      <button type="button" [class]="ui.btn" (click)="cancel.emit()">Cancel</button>
+      <button type="submit" [class]="ui.btnPrimary">Add meter</button>
+    </div>
+  </form>
+</div>

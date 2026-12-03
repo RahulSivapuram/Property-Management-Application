@@ -1,0 +1,203 @@
+<div class="w-full pb-10">
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <div class="max-w-2xl">
+      <h2
+        class="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#a8203d]"
+      >
+        {{ this.auth_service.role() }}
+      </h2>
+      <h1 class="mb-1 text-3xl font-bold text-gray-900">Users and roles</h1>
+      <p class="text-xs text-gray-500">
+        Owners see everything; managers run their buildings; accountants handle
+        the money; security runs the gate. Switch pages on or off for each
+        person.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="mt-2"
+      [class]="ui.btnPrimary"
+      (click)="openAdd()"
+    >
+      <app-icon name="Plus" [size]="14" /> Add user
+    </button>
+  </div>
+
+  @if (message(); as m) {
+    <div
+      [class]="
+        'mb-4 rounded-lg border px-4 py-2.5 text-xs font-medium ' +
+        (m.ok
+          ? 'border-emerald-100 bg-emerald-50 text-emerald-700'
+          : 'border-red-100 bg-red-50 text-red-700')
+      "
+      role="status"
+    >
+      {{ m.text }}
+    </div>
+  }
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    @for (u of users(); track u.id) {
+      <article
+        [class]="
+          'flex flex-col rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-opacity ' +
+          (u.active ? '' : 'opacity-60')
+        "
+        [attr.data-user]="u.email"
+      >
+        <div class="flex items-start gap-3">
+          <div
+            [class]="
+              'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold ' +
+              avatarClass(u.name)
+            "
+          >
+            {{ initials(u.name) }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <h3
+                class="truncate text-sm font-bold text-gray-900"
+                [title]="u.name"
+              >
+                {{ u.name }}
+              </h3>
+              <span
+                [class]="
+                  'shrink-0 text-[11px] font-semibold ' +
+                  (u.active ? 'text-emerald-600' : 'text-gray-400')
+                "
+              >
+                {{ u.active ? "Active" : "Off" }}
+              </span>
+            </div>
+            <p class="truncate text-[11px] text-gray-500">
+              {{ u.email }} · {{ u.phone }}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-3 flex items-center gap-2">
+          <span [class]="pillClass(u.role)">
+            @switch (u.role) {
+              @case ("Owner") {
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 20h20M4 20 3 8l5 4 4-7 4 7 5-4-1 12" />
+                </svg>
+              }
+              @case ("Manager") {
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 21V7l9-4 9 4v14M9 21v-6h6v6M8 10h.01M16 10h.01" />
+                </svg>
+              }
+              @case ("Accountant") {
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="2" width="16" height="20" rx="2" />
+                  <path
+                    d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"
+                  />
+                </svg>
+              }
+              @default {
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              }
+            }
+            {{ u.role }}
+          </span>
+          <span class="truncate text-[11px] text-gray-500" [title]="scope(u)">{{
+            scope(u)
+          }}</span>
+        </div>
+
+        <div class="mt-3 flex flex-wrap gap-1">
+          @for (k of u.pages; track k) {
+            <span
+              class="rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600"
+              >{{ pageLabel(k) }}</span
+            >
+          }
+        </div>
+
+        <div
+          class="mt-auto flex items-center justify-between border-t border-gray-100 pt-3 mt-4"
+        >
+          <button
+            type="button"
+            [class]="ui.btn + ' !px-3 !py-1.5'"
+            (click)="openEdit(u)"
+            [attr.aria-label]="'Edit ' + u.name"
+          >
+            <app-icon name="Pencil" [size]="12" /> Edit
+          </button>
+          <button
+            type="button"
+            class="text-[11px] font-semibold text-gray-500 hover:text-[#a8203d]"
+            (click)="toggle(u)"
+          >
+            {{ u.active ? "Switch off" : "Switch on" }}
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+</div>
+
+@if (dialog(); as d) {
+  @if (d.kind === "edit") {
+    <app-user-dialog
+      [user]="d.user"
+      [buildings]="buildingOptions()"
+      (save)="onSave($event)"
+      (cancel)="close()"
+    />
+  } @else {
+    <app-user-dialog
+      [buildings]="buildingOptions()"
+      (save)="onSave($event)"
+      (cancel)="close()"
+    />
+  }
+}

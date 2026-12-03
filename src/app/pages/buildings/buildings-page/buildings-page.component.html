@@ -1,0 +1,58 @@
+<div class="w-full h-full pb-10">
+  <div class="flex justify-between items-start mb-8">
+    <div>
+      <h2
+        class="text-[10px] font-bold text-[#a8203d] uppercase tracking-wider mb-1"
+      >
+        Property
+      </h2>
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Buildings</h1>
+      <div class="flex items-center gap-1.5 text-sm font-medium">
+        <span
+          class="text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100"
+          >5 buildings</span
+        >
+        <span class="text-gray-500">, 116 units. 102 occupied.</span>
+      </div>
+    </div>
+    <button
+      class="bg-[#a8203d] hover:bg-[#8a1a32] text-white px-4 py-2 rounded-lg font-semibold text-sm shadow-sm transition-colors flex items-center gap-1.5 mt-2"
+      (click)="showAdd.set(true)"
+    >
+      <app-icon name="Plus" [size]="16"></app-icon> Add building
+    </button>
+  </div>
+
+  @if (added(); as b) {
+    <div
+      class="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700"
+      role="status"
+    >
+      <span>{{ b.name }} ({{ b.bldId }}) was added.</span>
+      <a
+        [routerLink]="['/buildings', b.id]"
+        class="font-semibold text-emerald-800 underline"
+        >Add floors and units</a
+      >
+    </div>
+  }
+
+  <div
+    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5"
+  >
+    @for (bld of buildings(); track bld.id) {
+      <app-building-card
+        [building]="bld"
+        [routerLink]="['/buildings', bld.id]"
+      ></app-building-card>
+    }
+  </div>
+</div>
+
+@if (showAdd()) {
+  <app-add-building-dialog
+    [buildings]="this.buildings()"
+    (save)="onCreate($event)"
+    (cancel)="showAdd.set(false)"
+  />
+}

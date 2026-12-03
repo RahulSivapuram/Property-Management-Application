@@ -1,0 +1,506 @@
+<div class="fixed inset-0 z-[70] overflow-auto bg-gray-50">
+  <div class="grid min-h-full lg:grid-cols-[1.12fr_1fr]">
+    <!-- Brand side -->
+    <aside
+      class="relative hidden overflow-hidden text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-14"
+      style="
+        background: linear-gradient(
+          140deg,
+          #4a0716 0%,
+          #7a0f23 38%,
+          #a8203d 100%
+        );
+      "
+    >
+      <!-- drifting light -->
+      <div
+        class="blob pointer-events-none absolute -left-24 top-1/4 h-[420px] w-[420px] rounded-full bg-orange-500/35 blur-[90px]"
+      ></div>
+      <div
+        class="blob pointer-events-none absolute -right-20 -top-16 h-[360px] w-[360px] rounded-full bg-rose-400/30 blur-[80px]"
+        style="animation-delay: -6s"
+      ></div>
+      <div
+        class="blob pointer-events-none absolute bottom-[-120px] right-1/4 h-[380px] w-[380px] rounded-full bg-amber-300/20 blur-[90px]"
+        style="animation-delay: -11s"
+      ></div>
+      <div
+        class="pointer-events-none absolute inset-0 opacity-[0.12]"
+        style="
+          background-image:
+            linear-gradient(#fff 1px, transparent 1px),
+            linear-gradient(90deg, #fff 1px, transparent 1px);
+          background-size: 52px 52px;
+          mask-image: radial-gradient(
+            ellipse at 40% 45%,
+            #000 20%,
+            transparent 72%
+          );
+          -webkit-mask-image: radial-gradient(
+            ellipse at 40% 45%,
+            #000 20%,
+            transparent 72%
+          );
+        "
+      ></div>
+
+      <!-- brand -->
+      <div class="rise relative flex items-center gap-3" style="--d: 0.05s">
+        <span
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-white shadow-lg"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#a8203d"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+            <path d="M10 20v-6h4v6" />
+          </svg>
+        </span>
+        <div>
+          <p class="text-lg font-bold leading-tight">{{ business.product }}</p>
+          <p
+            class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300"
+          >
+            {{ business.name }}
+          </p>
+        </div>
+      </div>
+
+      <!-- message and floating cards -->
+      <div class="relative">
+        <h2
+          class="rise text-4xl font-extrabold leading-[1.08] tracking-tight xl:text-[52px]"
+          style="--d: 0.15s"
+        >
+          Every rent.<br />Every building.<br />
+          <span
+            class="bg-gradient-to-r from-amber-200 via-orange-300 to-rose-200 bg-clip-text text-transparent"
+            >One calm place.</span
+          >
+        </h2>
+        <p
+          class="rise mt-4 max-w-md text-sm leading-relaxed text-white/75"
+          style="--d: 0.3s"
+        >
+          Raise rent, remind tenants on WhatsApp, record payments and see
+          exactly what each building earns.
+        </p>
+
+        <div
+          class="relative mt-10 h-[300px] w-full max-w-[520px]"
+          aria-hidden="true"
+        >
+          <!-- collected -->
+          <div class="rise absolute left-0 top-4" style="--d: 0.45s">
+            <div
+              class="float w-[250px] rounded-2xl bg-white/10 p-4 shadow-2xl ring-1 ring-white/25 backdrop-blur-md"
+              style="--r: -2deg"
+            >
+              <div class="flex items-center justify-between">
+                <p
+                  class="text-[10px] font-semibold uppercase tracking-wider text-white/65"
+                >
+                  Rent collected
+                </p>
+                <span
+                  class="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-bold text-emerald-200"
+                  >+12%</span
+                >
+              </div>
+              <p class="mt-1 text-3xl font-extrabold">₹49.26 L</p>
+              <div class="mt-3 flex h-12 items-end gap-1.5">
+                @for (h of bars; track $index) {
+                  <span
+                    class="bar flex-1 rounded-t bg-gradient-to-t from-amber-300/70 to-white/90"
+                    [style.height.%]="h"
+                    [style.--d]="0.7 + $index * 0.08 + 's'"
+                  ></span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- receipt -->
+          <div class="rise absolute right-0 top-0" style="--d: 0.6s">
+            <div
+              class="float w-[240px] rounded-2xl bg-white p-4 text-gray-900 shadow-2xl"
+              style="--r: 2.5deg; animation-delay: -2s"
+            >
+              <div class="flex items-start justify-between">
+                <div>
+                  <p
+                    class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#a8203d]"
+                  >
+                    Payment receipt
+                  </p>
+                  <p class="text-sm font-bold">RCT-0352</p>
+                </div>
+                <span
+                  class="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-600"
+                  >✓ Received</span
+                >
+              </div>
+              <p class="mt-2 text-2xl font-extrabold tracking-tight">
+                ₹1,07,500
+              </p>
+              <p class="text-[10px] text-gray-500">
+                Zenith Health · C-503 · UPI
+              </p>
+            </div>
+          </div>
+
+          <!-- occupancy -->
+          <div class="rise absolute bottom-0 left-[120px]" style="--d: 0.75s">
+            <div
+              class="float flex w-[172px] items-center gap-3 rounded-2xl bg-white/10 p-3.5 shadow-2xl ring-1 ring-white/25 backdrop-blur-md"
+              style="--r: 1.5deg; animation-delay: -4s"
+            >
+              <div class="relative h-14 w-14 shrink-0">
+                <svg viewBox="0 0 100 100" class="h-full w-full -rotate-90">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.2)"
+                    stroke-width="11"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="none"
+                    stroke="#fbbf24"
+                    stroke-width="11"
+                    stroke-linecap="round"
+                    stroke-dasharray="221 251"
+                  />
+                </svg>
+                <span
+                  class="absolute inset-0 flex items-center justify-center text-xs font-extrabold"
+                  >88%</span
+                >
+              </div>
+              <div>
+                <p class="text-xs font-bold">Occupied</p>
+                <p class="text-[10px] text-white/65">102 of 116 units</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- whatsapp -->
+          <div class="rise absolute bottom-4 right-0" style="--d: 0.9s">
+            <div
+              class="float flex w-[220px] items-center gap-3 rounded-2xl bg-white/95 p-3 text-gray-900 shadow-2xl"
+              style="--r: -1.5deg; animation-delay: -1s"
+            >
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+              <div>
+                <p class="text-xs font-bold">Reminders sent</p>
+                <p class="text-[10px] text-gray-500">8 tenants on WhatsApp</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="rise relative text-[11px] text-white/55" style="--d: 1s">
+        Rent, receipts, expenses and reminders for every building you own.
+      </p>
+    </aside>
+
+    <!-- Form side -->
+    <main class="relative flex items-center justify-center px-5 py-10 sm:px-10">
+      <div
+        class="pointer-events-none absolute inset-0 opacity-70"
+        style="
+          background:
+            radial-gradient(
+              circle at 85% 8%,
+              rgba(168, 32, 61, 0.09),
+              transparent 40%
+            ),
+            radial-gradient(
+              circle at 5% 95%,
+              rgba(251, 146, 60, 0.1),
+              transparent 38%
+            );
+        "
+      ></div>
+
+      <div class="relative w-full max-w-[400px]">
+        <div
+          class="rise mb-8 flex items-center gap-3 lg:hidden"
+          style="--d: 0.05s"
+        >
+          <span
+            class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#a8203d] text-white shadow-md"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20h14V9.5" />
+              <path d="M10 20v-6h4v6" />
+            </svg>
+          </span>
+          <div>
+            <p class="font-bold leading-tight text-gray-900">
+              {{ business.product }}
+            </p>
+            <p
+              class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a8203d]"
+            >
+              {{ business.name }}
+            </p>
+          </div>
+        </div>
+
+        <div class="rise" style="--d: 0.1s">
+          <h1 class="text-3xl font-extrabold tracking-tight text-gray-900">
+            Welcome back
+          </h1>
+          <p class="mt-1.5 text-sm text-gray-500">
+            Sign in to see how {{ business.name }} is doing today.
+          </p>
+        </div>
+
+        <form
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+          class="mt-8 flex flex-col gap-4"
+          novalidate
+          [class.shake]="shake()"
+        >
+          <label
+            class="rise flex flex-col gap-1.5 text-xs font-semibold text-gray-800"
+            style="--d: 0.2s"
+          >
+            Email
+            <span class="relative">
+              <span
+                class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-10 6L2 7" />
+                </svg>
+              </span>
+              <input
+                type="email"
+                formControlName="email"
+                autocomplete="username"
+                placeholder="your email"
+                class="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-3 text-sm font-normal text-gray-900 shadow-sm transition placeholder:text-gray-300 focus:border-[#a8203d] focus:outline-none focus:ring-4 focus:ring-[#a8203d]/10"
+              />
+            </span>
+          </label>
+
+          <label
+            class="rise flex flex-col gap-1.5 text-xs font-semibold text-gray-800"
+            style="--d: 0.28s"
+          >
+            Password
+            <span class="relative">
+              <span
+                class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="18" height="11" x="3" y="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="Your password"
+                class="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-11 text-sm font-normal text-gray-900 shadow-sm transition placeholder:text-gray-300 focus:border-[#a8203d] focus:outline-none focus:ring-4 focus:ring-[#a8203d]/10"
+              />
+              <button
+                type="button"
+                class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                [attr.aria-label]="
+                  showPassword() ? 'Hide password' : 'Show password'
+                "
+                [attr.aria-pressed]="showPassword()"
+                (click)="showPassword.set(!showPassword())"
+              >
+                @if (showPassword()) {
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M10.7 5.1A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.7 2.7"
+                    />
+                    <path
+                      d="M6.6 6.6A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6"
+                    />
+                    <path d="M14.1 14.1a3 3 0 1 1-4.2-4.2" />
+                    <path d="m2 2 20 20" />
+                  </svg>
+                } @else {
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                }
+              </button>
+            </span>
+          </label>
+
+          <div
+            class="rise flex items-center justify-between text-xs"
+            style="--d: 0.36s"
+          >
+            <button
+              type="button"
+              class="font-semibold text-[#a8203d] hover:underline"
+              (click)="forgot()"
+            >
+              Forgot password?
+            </button>
+          </div>
+
+          @if (error()) {
+            <p
+              class="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+              role="alert"
+            >
+              <svg
+                class="mt-px shrink-0"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+              {{ error() }}
+            </p>
+          }
+          @if (notice()) {
+            <p
+              class="rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-medium text-gray-600"
+              role="status"
+            >
+              {{ notice() }}
+            </p>
+          }
+
+          <button
+            type="submit"
+            [disabled]="busy()"
+            class="sheen rise relative mt-1 flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#8a1a32] via-[#a8203d] to-[#c2410c] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#a8203d]/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#a8203d]/35 focus:outline-none focus:ring-4 focus:ring-[#a8203d]/25 disabled:translate-y-0 disabled:cursor-wait disabled:opacity-80"
+            style="--d: 0.44s"
+          >
+            @if (busy()) {
+              <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-opacity="0.3"
+                  stroke-width="3"
+                />
+                <path
+                  d="M22 12a10 10 0 0 0-10-10"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </svg>
+              Signing in...
+            } @else {
+              Sign in
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            }
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>

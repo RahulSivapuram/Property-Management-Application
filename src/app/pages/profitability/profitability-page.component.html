@@ -1,0 +1,165 @@
+<div class="w-full pb-10">
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#a8203d]">Overview</h2>
+      <h1 class="mb-1 text-3xl font-bold text-gray-900">Profitability</h1>
+      <p class="text-xs text-gray-500">Rent in, bills out and what is left, building by building.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="flex gap-1 rounded-lg bg-gray-100 p-1" role="radiogroup" aria-label="Period">
+        @for (m of modes; track m.value) {
+          <button type="button" role="radio" [attr.aria-checked]="mode() === m.value" [class]="segClass(mode() === m.value)" (click)="setMode(m.value)">{{ m.label }}</button>
+        }
+      </div>
+      @if (mode() === 'month') {
+        <select aria-label="Month" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-800 focus:border-[#a8203d] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/20" (change)="onMonth($event)">
+          @for (m of months; track m.value) {
+            <option [value]="m.value" [selected]="m.value === month()">{{ m.label }}</option>
+          }
+        </select>
+      } @else {
+        <select aria-label="Year" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-800 focus:border-[#a8203d] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/20" (change)="onYear($event)">
+          @for (y of years; track y) {
+            <option [value]="y" [selected]="y === year()">{{ y }}</option>
+          }
+        </select>
+      }
+    </div>
+  </div>
+
+  @if (error(); as msg) {
+    <p class="mb-3 rounded-lg bg-red-50 px-3 py-2 text-[11px] font-medium text-red-700" role="alert">{{ msg }}</p>
+  }
+
+  <div [class]="'transition-opacity ' + (loading() ? 'opacity-60' : '')">
+    <!-- Summary cards -->
+    <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      @for (c of cards(); track c.label) {
+        <div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+          <div [class]="'absolute -right-5 -top-5 h-20 w-20 rounded-full opacity-60 ' + c.circle"></div>
+          <div [class]="'relative mb-3 flex h-8 w-8 items-center justify-center rounded-lg ' + c.chip"><app-icon [name]="c.icon" [size]="16" /></div>
+          <p class="relative text-[11px] font-medium text-gray-500">{{ c.label }}</p>
+          <p class="relative text-2xl font-bold text-gray-900">{{ c.value }}</p>
+          <p [class]="'relative mt-0.5 text-[11px] ' + c.subClass">{{ c.sub }}</p>
+        </div>
+      }
+    </div>
+
+    <!-- Compare buildings -->
+    <section class="mb-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-gray-900">
+          <span class="text-gray-500"><app-icon name="TrendingUp" [size]="15" /></span> Compare buildings
+        </h3>
+        <div class="flex items-center gap-3 text-[11px] text-gray-500">
+          <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-emerald-500"></span> Collected</span>
+          <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-rose-400"></span> Expenses</span>
+          <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-blue-500"></span> Net income</span>
+        </div>
+      </div>
+
+      @if (chart().bars.length) {
+        <div class="flex gap-3" role="img" [attr.aria-label]="chartLabel()">
+          <div class="flex h-[260px] w-14 shrink-0 flex-col justify-between pb-7 text-right text-[10px] text-gray-400">
+            @for (t of chart().ticks; track $index) { <span>{{ axisLabel(t) }}</span> }
+            <span>0</span>
+          </div>
+          <div class="relative h-[260px] flex-1">
+            <div class="absolute inset-x-0 top-0 bottom-7 flex flex-col justify-between" aria-hidden="true">
+              @for (t of chart().ticks; track $index) { <div class="border-t border-dashed border-gray-100"></div> }
+              <div class="border-t border-gray-200"></div>
+            </div>
+            <div class="absolute inset-0 flex">
+              @for (b of chart().bars; track b.id) {
+                <div class="flex min-w-0 flex-1 flex-col items-center">
+                  <div class="flex w-full flex-1 items-end justify-center gap-1">
+                    <div class="w-[22%] max-w-[26px] rounded-t-md bg-emerald-500 transition-[height] duration-500" [style.height.%]="b.collectedH" [title]="'Collected ' + formatInr(b.collected)"></div>
+                    <div class="w-[22%] max-w-[26px] rounded-t-md bg-rose-400 transition-[height] duration-500" [style.height.%]="b.expensesH" [title]="'Expenses ' + formatInr(b.expenses)"></div>
+                    <div class="w-[22%] max-w-[26px] rounded-t-md bg-blue-500 transition-[height] duration-500" [style.height.%]="b.netH" [title]="'Net income ' + formatInr(b.net)"></div>
+                  </div>
+                  <span class="h-7 max-w-full truncate px-1 pt-2 text-[11px] font-medium text-gray-600">{{ b.label }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      } @else {
+        <p class="py-14 text-center text-sm text-gray-400">No buildings to compare.</p>
+      }
+    </section>
+
+    <!-- Profit and loss -->
+    <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+      <div class="flex items-center justify-between px-5 py-4">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-gray-900">
+          <span class="text-gray-500"><app-icon name="Building2" [size]="15" /></span> Profit and loss by building
+        </h3>
+        <span class="text-[10px] text-gray-400">{{ periodLabel() }}</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[900px] text-left text-xs">
+          <thead>
+            <tr class="bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+              <th scope="col" class="px-5 py-3">Building</th>
+              <th scope="col" class="px-4 py-3">Occupancy</th>
+              <th scope="col" class="px-4 py-3 text-right">Collected</th>
+              <th scope="col" class="px-4 py-3 text-right">Expenses</th>
+              <th scope="col" class="px-4 py-3 text-right">Net income</th>
+              <th scope="col" class="px-4 py-3 text-right">Margin</th>
+              <th scope="col" class="px-5 py-3 text-right">Pending</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.buildingId) {
+              <tr class="border-t border-gray-100 hover:bg-gray-50/60">
+                <td class="px-5 py-3">
+                  <div class="flex items-center gap-3">
+                    <span [class]="'h-8 w-1 shrink-0 rounded-full ' + r.color" aria-hidden="true"></span>
+                    <div>
+                      <p class="font-bold text-gray-900">{{ r.name }}</p>
+                      <p class="text-[10px] text-gray-400">{{ r.type }} · {{ r.units }} units</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div class="h-1.5 w-24 overflow-hidden rounded-full bg-gray-100">
+                      <div class="h-full rounded-full bg-gradient-to-r from-[#a8203d] to-amber-400" [style.width.%]="r.occupancy"></div>
+                    </div>
+                    <span class="font-semibold text-gray-800">{{ r.occupancy }}%</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-right tabular-nums text-gray-800">
+                  {{ formatInr(r.collected) }}
+                  <div class="ml-auto mt-1 h-0.5 rounded-full bg-emerald-400" [style.width.%]="(r.collected / maxCollected()) * 100"></div>
+                </td>
+                <td class="px-4 py-3 text-right tabular-nums text-gray-800">
+                  {{ formatInr(r.expenses) }}
+                  <div class="ml-auto mt-1 h-0.5 rounded-full bg-rose-400" [style.width.%]="(r.expenses / maxCollected()) * 100"></div>
+                </td>
+                <td [class]="'px-4 py-3 text-right font-bold tabular-nums ' + (r.net >= 0 ? 'text-emerald-600' : 'text-red-600')">{{ formatInr(r.net) }}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-gray-700">{{ r.margin }}%</td>
+                <td [class]="'px-5 py-3 text-right font-bold tabular-nums ' + (r.pending > 0 ? 'text-red-600' : 'text-gray-400')">{{ formatInr(r.pending) }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="px-5 py-14 text-center text-sm text-gray-400">No data for {{ periodLabel() }}.</td></tr>
+            }
+          </tbody>
+          @if (rows().length > 1) {
+            <tfoot>
+              <tr class="border-t border-gray-100 bg-gray-50/70 font-bold text-gray-900">
+                <td class="px-5 py-3">All buildings</td>
+                <td class="px-4 py-3">{{ totals().occupancy }}% <span class="text-[10px] font-normal text-gray-400">{{ totals().occupied }}/{{ totals().units }}</span></td>
+                <td class="px-4 py-3 text-right tabular-nums">{{ formatInr(totals().collected) }}</td>
+                <td class="px-4 py-3 text-right tabular-nums">{{ formatInr(totals().expenses) }}</td>
+                <td [class]="'px-4 py-3 text-right tabular-nums ' + (totals().net >= 0 ? 'text-emerald-600' : 'text-red-600')">{{ formatInr(totals().net) }}</td>
+                <td class="px-4 py-3 text-right tabular-nums">{{ totals().margin }}%</td>
+                <td class="px-5 py-3 text-right tabular-nums text-red-600">{{ formatInr(totals().pending) }}</td>
+              </tr>
+            </tfoot>
+          }
+        </table>
+      </div>
+    </section>
+  </div>
+</div>

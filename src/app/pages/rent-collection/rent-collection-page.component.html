@@ -1,0 +1,410 @@
+<div class="w-full pb-10">
+  <!-- Header -->
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2
+        class="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#a8203d]"
+      >
+        Money
+      </h2>
+      <h1 class="mb-1 text-3xl font-bold text-gray-900">Rent collection</h1>
+      <p class="text-xs text-gray-500">
+        Raise the month's rent for every tenant, remind them on WhatsApp, record
+        payments and send receipts.
+      </p>
+    </div>
+
+    <div class="mt-2 flex items-center gap-3">
+      @if (tab() !== "pending") {
+        <select
+          aria-label="Month"
+          class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-800 focus:border-[#a8203d] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/20"
+          (change)="month.set($any($event.target).value)"
+        >
+          @for (m of months(); track m.value) {
+            <option [value]="m.value" [selected]="m.value === month()">
+              {{ m.label }}
+            </option>
+          }
+        </select>
+      }
+      <button
+        type="button"
+        [class]="ui.btnPrimary"
+        (click)="dialog.set('raise')"
+      >
+        <app-icon name="Plus" [size]="14" /> Raise rent
+      </button>
+    </div>
+  </div>
+
+  @if (message(); as m) {
+    <div
+      [class]="
+        'mb-4 rounded-lg border px-4 py-2.5 text-xs font-medium ' +
+        (m.kind === 'ok'
+          ? 'border-emerald-100 bg-emerald-50 text-emerald-700'
+          : 'border-red-100 bg-red-50 text-red-700')
+      "
+      role="status"
+    >
+      {{ m.text }}
+    </div>
+  }
+
+  <!-- Tabs -->
+  <div class="mb-5 flex gap-6 border-b border-gray-200">
+    @for (t of tabs; track t.value) {
+      <button
+        type="button"
+        [class]="tabClass(t.value)"
+        (click)="tab.set(t.value)"
+      >
+        {{ t.label }}
+      </button>
+    }
+  </div>
+
+  <!-- Stat cards -->
+  @if (tab() !== "receipts") {
+    <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      @for (s of stats(); track s.label) {
+        <div
+          class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
+        >
+          <div
+            [class]="
+              'absolute -right-5 -top-5 h-20 w-20 rounded-full opacity-60 ' +
+              s.circle
+            "
+          ></div>
+          <div
+            [class]="
+              'relative mb-3 flex h-8 w-8 items-center justify-center rounded-lg ' +
+              s.chip
+            "
+          >
+            <app-icon [name]="s.icon" [size]="16" />
+          </div>
+          <p class="relative text-[11px] font-medium text-gray-500">
+            {{ s.label }}
+          </p>
+          <p class="relative text-2xl font-bold text-gray-900">{{ s.value }}</p>
+          @if (s.sub) {
+            <p [class]="'relative mt-0.5 text-[11px] ' + s.subClass">
+              {{ s.sub }}
+            </p>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <section
+    class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
+  >
+    <!-- Search, filters, notify -->
+    <div class="flex flex-wrap items-center gap-3 border-b border-gray-100 p-3">
+      <label class="relative min-w-[220px] flex-1">
+        <span
+          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+        >
+          <app-icon name="Search" [size]="14" />
+        </span>
+        <input
+          type="search"
+          [value]="query()"
+          (input)="onSearch($event)"
+          [placeholder]="
+            tab() === 'receipts'
+              ? 'Search tenant, unit or receipt number'
+              : 'Search tenant or unit'
+          "
+          class="w-full rounded-lg border border-gray-100 bg-gray-50 py-2 pl-9 pr-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#a8203d] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#a8203d]/20"
+        />
+      </label>
+
+      @if (tab() === "dues") {
+        <div class="flex gap-1 rounded-lg bg-gray-100 p-1">
+          @for (f of filters; track f.value) {
+            <button
+              type="button"
+              [class]="filterClass(f.value)"
+              (click)="statusFilter.set(f.value)"
+            >
+              {{ f.label }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (tab() !== "receipts") {
+        <button
+          type="button"
+          [class]="ui.wa"
+          [disabled]="!remindTargets().length"
+          (click)="dialog.set('remind')"
+        >
+          <app-icon name="MessageCircle" [size]="14" /> Notify tenants
+        </button>
+      }
+    </div>
+
+    <div class="overflow-x-auto">
+      @if (tab() === "receipts") {
+        <!-- Receipts -->
+        <table class="w-full min-w-[900px] text-left text-xs">
+          <thead>
+            <tr
+              class="bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500"
+            >
+              @for (h of receiptHeaders; track $index) {
+                <th scope="col" [class]="'px-4 py-3 ' + h.align">
+                  {{ h.label }}
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of receiptRows(); track r.payment.id) {
+              <tr class="border-t border-gray-100 hover:bg-gray-50/60">
+                <td class="px-4 py-3 font-bold text-gray-900">
+                  {{ r.payment.receiptNo }}
+                </td>
+                <td class="px-4 py-3 text-gray-700">
+                  {{ formatDate(r.payment.paidOn) }}
+                </td>
+                <td class="px-4 py-3">
+                  <p class="font-semibold text-gray-900">{{ r.tenantName }}</p>
+                  <p class="text-[10px] text-gray-400">{{ r.buildingName }}</p>
+                </td>
+                <td class="px-4 py-3 text-gray-700">{{ r.unitNumber }}</td>
+                <td class="px-4 py-3 text-gray-700">
+                  {{ r.kind }} · {{ monthLabel(r.month) }}
+                </td>
+                <td class="px-4 py-3 text-gray-700">
+                  {{ r.payment.mode }}
+                  @if (r.payment.reference) {
+                    <span class="block text-[10px] text-gray-400">{{
+                      r.payment.reference
+                    }}</span>
+                  }
+                </td>
+                <td
+                  class="px-4 py-3 text-right font-medium tabular-nums text-gray-900"
+                >
+                  {{ formatInr(r.payment.amount) }}
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center justify-end gap-2">
+                    @if (r.payment.receiptSentAt) {
+                      <span class="text-[10px] font-semibold text-emerald-600"
+                        >Sent</span
+                      >
+                    }
+                    <button
+                      type="button"
+                      [class]="ui.waIcon"
+                      [title]="'Send receipt to ' + r.tenantName"
+                      (click)="openReceipt(r)"
+                    >
+                      <app-icon name="MessageCircle" [size]="14" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td
+                  colspan="8"
+                  class="px-4 py-14 text-center text-sm text-gray-400"
+                >
+                  No receipts for {{ monthLabel(month()) }}.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <!-- Dues and pending -->
+        <table class="w-full min-w-[980px] text-left text-xs">
+          <thead>
+            <tr
+              class="bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500"
+            >
+              @for (h of dueHeaders; track $index) {
+                <th scope="col" [class]="'px-4 py-3 ' + h.align">
+                  {{ h.label }}
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of rows(); track v.due.id) {
+              <tr class="border-t border-gray-100 hover:bg-gray-50/60">
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-3">
+                    <span
+                      [class]="
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold text-white ' +
+                        avatar(v.tenantName)
+                      "
+                      >{{ initials(v.tenantName) }}</span
+                    >
+                    <div>
+                      <p class="font-semibold text-gray-900">
+                        {{ v.tenantName }}
+                      </p>
+                      <p class="text-[10px] text-gray-400">{{ v.mobile }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <p class="font-bold text-gray-900">{{ v.unitNumber }}</p>
+                  <p class="text-[10px] text-gray-400">{{ v.buildingName }}</p>
+                </td>
+                <td class="px-4 py-3 text-gray-700">
+                  {{ monthLabel(v.due.month) }}
+                </td>
+                <td class="px-4 py-3 text-gray-700">{{ v.due.kind }}</td>
+                <td class="px-4 py-3 text-gray-700">
+                  {{ formatDate(v.due.dueDate) }}
+                </td>
+                <td
+                  class="px-4 py-3 text-right font-medium tabular-nums text-gray-900"
+                >
+                  {{ formatInr(v.due.amount) }}
+                </td>
+                <td
+                  [class]="
+                    'px-4 py-3 text-right font-bold tabular-nums ' +
+                    (v.balance > 0 ? 'text-red-600' : 'text-emerald-600')
+                  "
+                >
+                  {{ formatInr(v.balance) }}
+                </td>
+                <td class="px-4 py-3">
+                  <span
+                    [class]="
+                      'inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ' +
+                      status[v.status].cls
+                    "
+                  >
+                    {{ status[v.status].label }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  @if (v.balance > 0) {
+                    <div class="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        [class]="ui.waIcon"
+                        [title]="
+                          v.due.lastReminderAt
+                            ? 'Reminder sent before. Send again'
+                            : 'Remind ' + v.tenantName
+                        "
+                        (click)="openReminder(v)"
+                      >
+                        <app-icon name="MessageCircle" [size]="14" />
+                      </button>
+                      <button
+                        type="button"
+                        [class]="ui.btnSm"
+                        (click)="openPay(v)"
+                      >
+                        Record payment
+                      </button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td
+                  colspan="9"
+                  class="px-4 py-14 text-center text-sm text-gray-400"
+                >
+                  @if (tab() === "pending") {
+                    Nothing pending. Every due is paid.
+                  } @else if (!query() && statusFilter() === "all") {
+                    No rent raised for {{ monthLabel(month()) }} yet.
+                    <button
+                      type="button"
+                      class="ml-1 font-semibold text-[#a8203d] hover:underline"
+                      (click)="dialog.set('raise')"
+                    >
+                      Raise rent
+                    </button>
+                  } @else {
+                    No dues match your search or filter.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+
+    <p class="border-t border-gray-100 px-4 py-2.5 text-[11px] text-gray-400">
+      @if (tab() === "receipts") {
+        {{ receiptRows().length }}
+        {{ receiptRows().length === 1 ? "receipt" : "receipts" }}
+      } @else {
+        {{ rows().length }} {{ rows().length === 1 ? "due" : "dues" }}
+      }
+      @if (selectedBuildingName(); as b) {
+        in {{ b }}
+      }
+    </p>
+  </section>
+</div>
+
+<!-- Dialogs -->
+@switch (dialog()) {
+  @case ("raise") {
+    <app-raise-rent-dialog
+      [months]="months()"
+      [initialMonth]="month()"
+      [buildingName]="selectedBuildingName()"
+      (raise)="onRaise($event)"
+      (cancel)="dialog.set(null)"
+    />
+  }
+  @case ("pay") {
+    @if (payTarget(); as target) {
+      <app-record-payment-dialog
+        [view]="target"
+        (save)="onPay($event)"
+        (cancel)="dialog.set(null)"
+      />
+    }
+  }
+  @case ("remind") {
+    <app-remind-dialog
+      [targets]="remindTargets()"
+      (sent)="rent_service.markReminded($event)"
+      (cancel)="dialog.set(null)"
+    />
+  }
+}
+
+@if (done(); as d) {
+  <app-payment-done-dialog
+    [receipt]="d"
+    (open)="openReceiptPage(d.payment.id)"
+    (whatsapp)="sendDoneReceipt()"
+    (closed)="doneId.set(null)"
+  />
+}
+
+@if (wa(); as target) {
+  <app-whatsapp-dialog
+    [heading]="target.heading"
+    [mobile]="target.mobile"
+    [message]="target.message"
+    (sent)="onWhatsAppSent()"
+    (cancel)="wa.set(null)"
+  />
+}
