@@ -57,11 +57,10 @@ export class AddMeterDialogComponent implements OnInit {
   units = input.required<MeterUnitOption[]>();
   defaultBuildingId = input<number | null>(null);
   defaultKind = input<UtilityKind>('electricity');
-  /** A message from the page, e.g. "Unit A-101 already has an electricity meter." */
   error = input<string | null>(null);
   save = output<MeterInput>();
   cancel = output<void>();
-
+  buildingChange = output<number>();
   readonly ui = UI;
   readonly kinds = UTILITY_KINDS;
 
@@ -70,7 +69,6 @@ export class AddMeterDialogComponent implements OnInit {
   readonly lbl = 'mb-1 block text-[10px] font-bold text-gray-700';
   readonly errCls = 'mt-1 text-[11px] text-red-600';
 
-  /** Errors stay hidden until the person tries to save. */
   showErrors = signal(false);
   form = signal<Form>({
     kind: 'electricity',
@@ -85,14 +83,16 @@ export class AddMeterDialogComponent implements OnInit {
   });
 
   ngOnInit() {
+    console.log('units', this.units(), 'building', this.form().buildingId);
+    const id = this.defaultBuildingId() || this.buildings()[0]?.id || 0;
     this.form.update((f) => ({
       ...f,
       kind: this.defaultKind(),
-      buildingId: this.defaultBuildingId() || this.buildings()[0]?.id || 0,
+      buildingId: id,
     }));
+    if (id) this.buildingChange.emit(id);
   }
 
-  /** Units of the picked building, for the "A unit" choice. */
   unitChoices = computed(() =>
     this.units().filter((u) => u.buildingId === this.form().buildingId),
   );
@@ -120,12 +120,9 @@ export class AddMeterDialogComponent implements OnInit {
   }
 
   onBuilding(e: Event) {
-    // A unit belongs to one building, so the pick is cleared.
-    this.form.update((f) => ({
-      ...f,
-      buildingId: Number((e.target as HTMLSelectElement).value),
-      unitId: null,
-    }));
+    const id = Number((e.target as HTMLSelectElement).value);
+    this.form.update((f) => ({ ...f, buildingId: id, unitId: null }));
+    this.buildingChange.emit(id);
   }
 
   onUnit(e: Event) {

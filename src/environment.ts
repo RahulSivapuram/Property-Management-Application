@@ -11,7 +11,7 @@ export const environment = {
   webserviceurl: 'http://127.0.0.1:8000/api/v1/',
 
   buildingConfig: {
-    types: ['Residential', 'Commercial', 'Mixed use'] as const,
+    types: ['Residential', 'Commercial', 'mixed_use'] as const,
     themes: ['pink', 'blue', 'orange', 'purple'] as const,
     amenities: [
       'Parking',

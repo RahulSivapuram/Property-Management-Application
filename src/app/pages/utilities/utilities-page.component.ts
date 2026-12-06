@@ -54,11 +54,9 @@ export class UtilitiesPageComponent {
   readonly fmt = (n: number) => n.toLocaleString('en-IN');
   month = signal(this.months[0].value);
   tab = signal<UtilityKind>('electricity');
-  /** New readings typed but not billed yet, by meter id. */
   drafts = signal<Record<number, string>>({});
   dialog = signal(false);
   dialogError = signal<string | null>(null);
-  /** Error from a row action (make bill / undo), shown above the table. */
   notice = signal<string | null>(null);
   monthText = computed(() => monthLabel(this.month()));
   /** Meters of the picked building (or all buildings). */
@@ -166,6 +164,10 @@ export class UtilitiesPageComponent {
   defaultBuildingId = computed(
     () => this.workspace.buildingFilter() ?? this.buildingOptions()[0]?.id ?? 0,
   );
+
+  async ngOnInit() {
+    await Promise.all([this.building_service.getBuildings()]);
+  }
   onMonth(e: Event) {
     this.month.set((e.target as HTMLSelectElement).value);
     this.drafts.set({});
@@ -218,7 +220,7 @@ export class UtilitiesPageComponent {
     this.utilities_service.addMeter(input).subscribe({
       next: () => {
         this.dialog.set(false);
-        // Show the new meter where it now lives.
+
         this.tab.set(input.kind);
       },
       error: (e) => this.dialogError.set(errMsg(e)),

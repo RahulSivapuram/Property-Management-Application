@@ -110,7 +110,7 @@ export class UnitsService {
     }
   }
 
-  addUnitsBulk(id: number, planned: PlannedUnit[], t: UnitTemplate) {
+  async addUnitsBulk(id: number, planned: PlannedUnit[], t: UnitTemplate) {
     return firstValueFrom(
       this.http.post(`${this.base}units/${id}/add_units`, {
         units: planned.map((p) =>

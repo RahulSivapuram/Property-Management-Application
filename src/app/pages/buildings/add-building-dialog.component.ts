@@ -131,7 +131,7 @@ export const BUILDING_CONFIG = new InjectionToken<BuildingConfig>(
         </label>
 
         <select formControlName="manager" [class]="ui.input">
-          <option value="">Unassigned</option>
+          <option value=""></option>
           @for (m of managers(); track m.id) {
             <option [value]="m.id">{{ m.name }}</option>
           }

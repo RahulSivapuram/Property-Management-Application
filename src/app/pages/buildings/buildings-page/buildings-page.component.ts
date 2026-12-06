@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { BuildingsService } from '../../../services/buildings.service';
 import { Building } from '../../../models/building';
 import { BuildingCardComponent } from '../building-card/building-card.component';
@@ -23,7 +23,15 @@ export class BuildingsPageComponent {
   building_service = inject(BuildingsService);
   buildings = this.building_service.buildings;
   notification_service = inject(NotificationService);
+  summary = computed(() => {
+    const list = this.buildings();
 
+    return {
+      totalBuildings: list.length,
+      totalUnits: list.reduce((sum, b) => sum + (b.totalUnits || 0), 0),
+      occupiedUnits: list.reduce((sum, b) => sum + (b.occupiedUnits || 0), 0),
+    };
+  });
   showAdd = signal(false);
   added = signal<Building | null>(null);
 

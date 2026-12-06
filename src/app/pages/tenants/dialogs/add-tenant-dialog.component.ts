@@ -13,7 +13,6 @@ import { UI } from '../../../shared/ui';
 import { defaultLeaseEnd, formatDate, todayIso } from '../../../shared/dates';
 import { tenDigitMobile } from '../../../shared/whatsapp';
 
-/** A vacant unit the tenant can move into, with its building's name for the card. */
 export interface VacantUnitOption {
   unit: Unit;
   building: string;
@@ -21,12 +20,10 @@ export interface VacantUnitOption {
 
 export interface AddTenantResult {
   input: TenantInput;
-  /** true = "Activate tenant" (unit becomes occupied), false = "Save as draft" */
   activate: boolean;
+  files: Record<string, File>;
 }
 
-/** Every text box is kept as a string so typing "" or "12." never fights the cursor.
- *  Numbers are parsed once, on save. */
 interface Form {
   name: string;
   mobile: string;
@@ -75,12 +72,11 @@ const isWhole = (n: number) => Number.isInteger(n);
   host: { '(document:keydown.escape)': 'cancel.emit()' },
 })
 export class AddTenantDialogComponent {
-  /** Vacant units of the picked building. */
   options = input.required<VacantUnitOption[]>();
-  /** A message from the page, e.g. "Unit D-203 is no longer vacant." */
   error = input<string | null>(null);
   save = output<AddTenantResult>();
   cancel = output<void>();
+  private files: Record<string, File> = {};
 
   readonly ui = UI;
   readonly steps = STEPS;
@@ -111,10 +107,8 @@ export class AddTenantDialogComponent {
   );
 
   private allErrors = computed<Errors>(() => this.validate());
-  /** Errors of the step on screen, by field name. */
   errs = computed(() => this.allErrors()[this.step()] ?? {});
 
-  /** Draft needs a unit and the basic tenant details; later steps have working defaults. */
   canDraft = computed(() => this.firstInvalidStep() === -1);
 
   total = computed(() => {
@@ -138,7 +132,6 @@ export class AddTenantDialogComponent {
     const changed = this.unitId() !== o.unit.id;
     this.unitId.set(o.unit.id);
     if (changed) {
-      // Rent and deposit start from the unit's own numbers; the person can change them in steps 4 and 5.
       this.form.update((f) => ({
         ...f,
         monthlyRent: String(o.unit.monthlyRent),
@@ -174,7 +167,6 @@ export class AddTenantDialogComponent {
     this.form.update((f) => ({
       ...f,
       leaseStart,
-      // Follow the start date until the person picks an end date themselves.
       leaseEnd:
         !this.endTouched && leaseStart
           ? defaultLeaseEnd(leaseStart)
@@ -201,16 +193,25 @@ export class AddTenantDialogComponent {
     }));
   }
 
+  // -------------------------------
+
   attach(key: string, e: Event) {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (file)
-      this.docs.update((d) => ({
-        ...d,
-        [key]: { received: true, fileName: file.name },
-      }));
+    const el = e.target as HTMLInputElement;
+    const file = el.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      el.value = '';
+      return;
+    }
+    this.files[key] = file;
+    this.docs.update((d) => ({
+      ...d,
+      [key]: { received: true, fileName: file.name },
+    }));
   }
 
   removeFile(key: string) {
+    delete this.files[key];
     this.docs.update((d) => ({
       ...d,
       [key]: { received: d[key]?.received ?? false },
@@ -233,7 +234,6 @@ export class AddTenantDialogComponent {
     this.step.update((s) => Math.max(s - 1, 0));
   }
 
-  /** Step pills: always go back, go forward only when everything before it is fine. */
   goTo(i: number) {
     if (i === this.step()) return;
     if (
@@ -255,7 +255,7 @@ export class AddTenantDialogComponent {
       this.showErrors.set(true);
       return;
     }
-    this.save.emit({ input: this.toInput(), activate });
+    this.save.emit({ input: this.toInput(), activate, files: this.files });
   }
 
   stepValid(i: number): boolean {

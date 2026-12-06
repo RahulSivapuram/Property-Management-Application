@@ -9,6 +9,7 @@ import {
 import { environment } from '../../../environment';
 import { AuthService } from '../../services/auth.service';
 import { Owner } from '../../models/owner';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'app-owners',
@@ -20,9 +21,10 @@ import { Owner } from '../../models/owner';
 export class OwnersComponent {
   private service = inject(OwnerService);
   private authService = inject(AuthService);
-  owners = signal<Owner[]>([]);
+  owners = this.service.owners;
   private fb = inject(FormBuilder);
   showOwnerModal = signal(false);
+  private notify = inject(NotificationService);
 
   property_name = environment.BUSINESS.name;
 
@@ -69,6 +71,7 @@ export class OwnersComponent {
 
   async ngOnInit() {
     this.owners.set(await this.service.getOwners());
+
     console.log('Owners :', this.owners());
   }
 
@@ -111,6 +114,7 @@ export class OwnersComponent {
     try {
       if (this.ownerForm.invalid) {
         this.ownerForm.markAllAsTouched();
+        this.notify.warning('Invalid Form !!!');
         return;
       }
 

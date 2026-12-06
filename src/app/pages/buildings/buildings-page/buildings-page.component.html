@@ -10,9 +10,14 @@
       <div class="flex items-center gap-1.5 text-sm font-medium">
         <span
           class="text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100"
-          >5 buildings</span
         >
-        <span class="text-gray-500">, 116 units. 102 occupied.</span>
+          {{ summary().totalBuildings }} buildings
+        </span>
+
+        <span class="text-gray-500">
+          , {{ summary().totalUnits }} units.
+          {{ summary().occupiedUnits }} occupied.
+        </span>
       </div>
     </div>
     <button

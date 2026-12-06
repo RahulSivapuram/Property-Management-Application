@@ -3,6 +3,7 @@ import { Building, NewBuilding } from '../models/building';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environment';
 import { firstValueFrom } from 'rxjs';
+import { BuildingChanges } from '../pages/buildings/building-detail/dialogs/edit-building-dialog.component';
 
 export const THEME_COLORS: Record<string, any> = {
   pink: {
@@ -101,6 +102,21 @@ export class BuildingsService {
         amenities: b.amenities ?? [],
         manager_id: b.manager,
       },
+    );
+  }
+
+  updateBuilding(id: number, changes: BuildingChanges) {
+    return firstValueFrom(
+      this.http.put<any>(
+        environment.webserviceurl + `buildings/update_building/${id}`,
+        {
+          name: changes.name,
+          building_type: changes.type,
+          location: changes.location,
+          manager_id: changes.managerId,
+          amenities: changes.amenities,
+        },
+      ),
     );
   }
 }

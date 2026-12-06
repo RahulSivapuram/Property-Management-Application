@@ -20,6 +20,7 @@ import { UI } from '../../shared/ui';
 import { formatDate } from '../../shared/dates';
 import { IconComponent } from '../../icon/icon.component';
 import { NotificationService } from '../../services/notification.service';
+import { Router } from '@angular/router';
 
 type StatusFilter = 'all' | TenantStatus;
 
@@ -58,7 +59,10 @@ export class TenantsPageComponent {
   tenants_service = inject(TenantsService);
   workspace = inject(WorkspaceService);
   notify = inject(NotificationService);
-
+  private router = inject(Router);
+  openTenant(id: number) {
+    this.router.navigate(['/tenants', id]);
+  }
   readonly ui = UI;
   readonly formatInr = formatInr;
   readonly formatDate = formatDate;
@@ -196,9 +200,22 @@ export class TenantsPageComponent {
   }
 
   async onAdd(r: AddTenantResult) {
+    const failed: string[] = [];
     try {
-      await this.tenants_service.addTenant(r.input, r.activate);
-      this.notify.success('Tenant Created Successfully');
+      const res = await this.tenants_service.addTenant(r.input, r.activate);
+      for (const [key, file] of Object.entries(r.files)) {
+        try {
+          await this.tenants_service.uploadDocument(res.id, key, file);
+        } catch {
+          failed.push(file.name);
+        }
+      }
+      await this.tenants_service.load();
+      failed.length
+        ? this.notify.error(
+            `Tenant created, but these files did not upload: ${failed.join(', ')}. Add them on the tenant page.`,
+          )
+        : this.notify.success('Tenant Created Successfully');
     } catch (e: any) {
       this.dialogError.set(
         e.error?.detail?.[0]?.msg ??

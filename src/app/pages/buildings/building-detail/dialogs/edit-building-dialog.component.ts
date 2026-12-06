@@ -12,8 +12,8 @@ import { UI } from '../../../../shared/ui';
 
 export type BuildingChanges = Pick<
   Building,
-  'name' | 'type' | 'location' | 'manager' | 'amenities'
->;
+  'name' | 'type' | 'location' | 'amenities'
+> & { managerId: number | null };
 
 @Component({
   selector: 'app-edit-building-dialog',
@@ -50,7 +50,12 @@ export type BuildingChanges = Pick<
 
         <label [class]="ui.label">
           Manager
-          <input formControlName="manager" [class]="ui.input" />
+          <select formControlName="manager_id" [class]="ui.input">
+            <option [ngValue]="null">No manager</option>
+            @for (m of managers(); track m.id) {
+              <option [ngValue]="m.id">{{ m.name }}</option>
+            }
+          </select>
         </label>
 
         <label [class]="ui.label + ' sm:col-span-2'">
@@ -94,9 +99,10 @@ export class EditBuildingDialogComponent implements OnInit {
   readonly types: Building['type'][] = [
     'Residential',
     'Commercial',
-    'Mixed use',
+    'mixed_use',
   ];
 
+  managers = input<{ id: number; name: string }[]>([]);
   building = input.required<Building>();
   save = output<BuildingChanges>();
   cancel = output<void>();
@@ -109,7 +115,7 @@ export class EditBuildingDialogComponent implements OnInit {
     type: new FormControl<Building['type']>('Residential', {
       nonNullable: true,
     }),
-    manager: new FormControl('', { nonNullable: true }),
+    managerId: new FormControl<number | null>(null),
     location: new FormControl('', {
       nonNullable: true,
       validators: Validators.required,
@@ -121,8 +127,8 @@ export class EditBuildingDialogComponent implements OnInit {
     const b: any = this.building();
     this.form.setValue({
       name: b.name,
-      type: b.type,
-      manager: b.manager,
+      type: b.building_type ?? b.type,
+      managerId: b.manager_id ?? null,
       location: b.location,
       amenities: (b.amenities ?? []).join(', '),
     });
@@ -137,7 +143,7 @@ export class EditBuildingDialogComponent implements OnInit {
     this.save.emit({
       name: v.name.trim(),
       type: v.type,
-      manager: v.manager,
+      managerId: v.managerId,
       location: v.location.trim(),
       amenities: v.amenities
         .split(',')

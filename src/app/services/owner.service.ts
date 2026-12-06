@@ -10,7 +10,7 @@ import { NotificationService } from './notification.service';
 })
 export class OwnerService {
   private _owners = signal<Owner[]>([]);
-  readonly owners = this._owners;
+  owners: any = this._owners;
   notify = inject(NotificationService);
 
   constructor(private http: HttpClient) {}
@@ -22,14 +22,21 @@ export class OwnerService {
       .post(environment.webserviceurl + 'owners/add_owner', data, {
         params: { crole: crole },
       })
-      .subscribe((e: any) => {
+      .subscribe(async (e: any) => {
         this.notify.success('Owner Created Successfully');
+        await this.getOwners();
       });
   }
 
   async getOwners(): Promise<Owner[]> {
-    return firstValueFrom(
+    const owners = await firstValueFrom(
       this.http.get<Owner[]>(`${environment.webserviceurl}owners/get_owners`),
     );
+
+    this._owners.set(owners);
+
+    this.owners = this._owners();
+
+    return owners;
   }
 }

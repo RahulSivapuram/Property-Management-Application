@@ -13,12 +13,6 @@ import { ModalComponent } from '../../../shared/modal.component';
 import { IconComponent } from '../../../icon/icon.component';
 import { AppUser, ROLE_HINT, UserInput } from '../../../models/user.model';
 import { UI } from '../../../shared/ui';
-import {
-  PAGE_ACCESS,
-  PageKey,
-  Role,
-  ROLE_PAGES,
-} from '../../../models/role_model';
 
 @Component({
   selector: 'app-user-dialog',
@@ -103,49 +97,41 @@ import {
         <div class="flex flex-col gap-2 sm:col-span-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-gray-800">Buildings</span>
-            @if (!isOwner()) {
-              <label
-                class="flex cursor-pointer items-center gap-2 text-xs font-medium text-gray-600"
-              >
+            @if (!hasFullAccess()) {
+              <label>
                 <input
                   type="checkbox"
-                  class="h-4 w-4 rounded border-gray-300 accent-[#a8203d]"
                   [checked]="allBuildings()"
-                  (change)="allBuildings.set($any($event.target).checked)"
+                  (change)="allBuildings.set(!allBuildings())"
                 />
                 All buildings
               </label>
             }
           </div>
-          @if (isOwner()) {
-            <p class="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
-              Owners always see every building.
+          @if (hasFullAccess()) {
+            <p class="text-sm text-gray-500">
+              Admins have access to every building.
             </p>
           } @else if (allBuildings()) {
-            <p class="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
-              This person sees every building, including ones you add later.
+            <p class="text-sm text-gray-500">
+              This user has access to all buildings.
             </p>
           } @else {
-            <div
-              class="flex flex-wrap gap-1.5"
-              role="group"
-              aria-label="Buildings"
-            >
+            <div class="flex flex-wrap gap-2">
               @for (b of buildings(); track b.id) {
                 <button
                   type="button"
                   [class]="chip(buildingIds().includes(b.id))"
-                  [attr.aria-pressed]="buildingIds().includes(b.id)"
                   (click)="toggleBuilding(b.id)"
                 >
                   {{ b.name }}
                 </button>
               }
             </div>
-            @if (buildingsError(); as e) {
-              <span [class]="ui.error">{{ e }}</span>
-            }
           }
+          <!-- @if (buildingsError()) {
+            <p class="text-xs text-red-600">{{ buildingsError() }}</p>
+          } -->
         </div>
 
         <div class="flex flex-col gap-2 sm:col-span-2">
@@ -177,9 +163,8 @@ import {
               >
                 <input
                   type="checkbox"
-                  class="h-4 w-4 rounded border-gray-300 accent-[#a8203d]"
-                  [checked]="pages().includes(p.key)"
-                  [disabled]="isOwner()"
+                  [checked]="hasFullAccess() || pages().includes(p.key)"
+                  [disabled]="hasFullAccess()"
                   (change)="togglePage(p.key)"
                 />
                 {{ p.label }}
@@ -206,8 +191,8 @@ import {
 })
 export class UserDialogComponent implements OnInit {
   readonly ui = UI;
-  readonly pageList = PAGE_ACCESS;
   private users_service = inject(UsersService);
+  readonly pageList = this.users_service.PAGE_ACCESS();
 
   user = input<any | null>(null);
   buildings = input.required<{ id: number; name: string }[]>();
@@ -224,9 +209,14 @@ export class UserDialogComponent implements OnInit {
   roles = computed<any[]>(() =>
     this.users_service
       .roles()
-      .filter((r: any) => r.role_name !== 'super_admin'),
+      .filter(
+        (r: any) =>
+          r.role_name !== 'super_admin' || r.role_id === this.user()?.role_id,
+      ),
   );
+
   roleId = signal<number | null>(null);
+
   role = computed<any>(() =>
     this.roles().find((r: any) => r.role_id === this.roleId()),
   );
@@ -239,30 +229,57 @@ export class UserDialogComponent implements OnInit {
   lockRole = signal(false);
   private submitted = signal(false);
 
+  hasFullAccess = computed(() =>
+    ['admin', 'super_admin'].includes(this.role()?.role_name),
+  );
+
   ngOnInit() {
     const u = this.user();
+
+    console.log(u);
+
     if (!u) {
       if (this.roles().length) this.setRole(this.roles()[0]);
       return;
     }
-    this.form.patchValue({ name: u.name, phone: u.phone, email: u.email });
+    this.form.patchValue({
+      name: u.name ?? '',
+      phone: u.phone ?? '',
+      email: u.email ?? '',
+    });
     this.roleId.set(u.role_id);
-    this.allBuildings.set(u.allBuildings);
-    this.buildingIds.set([...u.buildingIds]);
-    this.pages.set([...u.pages]);
+
+    if (this.hasFullAccess()) {
+      this.allBuildings.set(true);
+      this.buildingIds.set([]);
+      this.pages.set(this.pageList.map((p) => p.key));
+    } else {
+      this.allBuildings.set(u.allBuildings ?? false);
+      this.buildingIds.set([...(u.buildingIds ?? [])]);
+      this.pages.set([...(u.pages ?? [])]);
+    }
   }
 
   setRole(r: any) {
     this.roleId.set(r.role_id);
-    this.resetPages();
-    this.allBuildings.set(['admin', 'super_admin'].includes(r.role_name));
+
+    if (['admin', 'super_admin'].includes(r.role_name)) {
+      this.allBuildings.set(true);
+      this.buildingIds.set([]);
+      this.pages.set(this.pageList.map((p) => p.key));
+    } else {
+      this.allBuildings.set(false);
+      this.buildingIds.set([]);
+
+      this.pages.set(this.role()?.pages);
+      //this.resetPages();
+    }
   }
 
   resetPages() {
     const p: string[] = this.role()?.pages ?? [];
-    this.pages.set(
-      p.includes('all_pages') ? this.pageList.map((x) => x.key) : [...p],
-    );
+    this.pages.set(p ? this.pageList.map((x: any) => x.key) : [...p]);
+    console.log('resetPages: ', p, this.pages());
   }
 
   togglePage(key: string) {
@@ -292,7 +309,7 @@ export class UserDialogComponent implements OnInit {
       : null;
   }
   phoneError() {
-    const v = this.form.controls.phone.value.trim();
+    const v = (this.form.controls.phone.value ?? '').trim();
     if (!v)
       return this.show(this.form.controls.phone)
         ? 'Enter a mobile number.'
@@ -305,13 +322,18 @@ export class UserDialogComponent implements OnInit {
       return this.show(this.form.controls.email) ? 'Enter an email.' : null;
     return /^\S+@\S+\.\S+$/.test(v) ? null : 'Enter a valid email.';
   }
-  buildingsError() {
-    return !this.isOwner() && !this.allBuildings() && !this.buildingIds().length
-      ? 'Pick at least one building, or choose All buildings.'
-      : null;
-  }
+  // buildingsError() {
+  //   return !this.hasFullAccess() &&
+  //     !this.allBuildings() &&
+  //     !this.buildingIds().length
+  //     ? 'Pick at least one building, or choose All buildings.'
+  //     : null;
+  // }
+
   pagesError() {
-    return this.pages().length ? null : 'Switch on at least one page.';
+    return !this.hasFullAccess() && !this.pages().length
+      ? 'Switch on at least one page.'
+      : null;
   }
 
   submit() {
@@ -321,9 +343,7 @@ export class UserDialogComponent implements OnInit {
       !this.role() ||
       this.nameError() ||
       this.phoneError() ||
-      this.emailError() ||
-      this.buildingsError() ||
-      this.pagesError()
+      this.emailError()
     )
       return;
     const v = this.form.getRawValue();
@@ -334,7 +354,7 @@ export class UserDialogComponent implements OnInit {
       role: this.role(),
       allBuildings: this.isOwner() || this.allBuildings(),
       buildingIds: this.buildingIds(),
-      pages: this.pages() as PageKey[],
+      pages: this.pages() as [],
     });
   }
 

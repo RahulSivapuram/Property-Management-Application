@@ -246,7 +246,6 @@ export class BulkUnitsDialogComponent {
   readonly floorLabel = floorLabel;
 
   levels = input.required<number[]>();
-  /** Lower-cased unit numbers already used in this building */
   taken = input<string[]>([]);
 
   save = output<BulkResult>();
@@ -265,7 +264,7 @@ export class BulkUnitsDialogComponent {
       Validators.max(500),
     ]),
     firstFloor: new FormControl(0, { nonNullable: true }),
-    perFloor: new FormControl<number | null>(null, Validators.min(1)),
+    perFloor: new FormControl<number | null>(null, Validators.min(0)),
     type: new FormControl<UnitType>('2 BHK', { nonNullable: true }),
     areaSqFt: new FormControl<number | null>(null, Validators.min(0)),
     monthlyRent: new FormControl<number | null>(null, [
@@ -296,7 +295,7 @@ export class BulkUnitsDialogComponent {
       start: v.start,
       count: v.count,
       firstFloor: v.firstFloor,
-      perFloor: v.perFloor,
+      perFloor: v.perFloor || null,
     });
   });
 

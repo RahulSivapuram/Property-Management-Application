@@ -55,31 +55,35 @@ export class TenantsService {
   }
 
   async addTenant(i: TenantInput, activate: boolean) {
-    await firstValueFrom(
-      this.http.post(`${this.base}${i.buildingId}/add_tenant`, {
-        unit_id: i.unitId,
-        activate,
-        name: i.name,
-        mobile: i.mobile,
-        email: i.email ?? null,
-        id_type: i.idType,
-        id_number: i.idNumber ?? null,
-        works_at: i.worksAt ?? null,
-        occupants: i.occupants,
-        lease_start: i.leaseStart,
-        lease_end: i.leaseEnd,
-        monthly_rent: i.monthlyRent,
-        maintenance_charge: i.maintenance,
-        rent_due_day: i.rentDueDay,
-        annual_hike_pct: i.annualHikePct,
-        security_deposit: i.securityDeposit,
-        deposit_received: i.depositReceived,
-        deposit_mode: i.depositMode ?? null,
-        deposit_date: i.depositDate ?? null,
-        documents: i.documents ?? [],
-      }),
+    const res = await firstValueFrom(
+      this.http.post<{ id: number; status: string }>(
+        `${this.base}${i.buildingId}/add_tenant`,
+        {
+          unit_id: i.unitId,
+          activate,
+          name: i.name,
+          mobile: i.mobile,
+          email: i.email ?? null,
+          id_type: i.idType,
+          id_number: i.idNumber ?? null,
+          works_at: i.worksAt ?? null,
+          occupants: i.occupants,
+          lease_start: i.leaseStart,
+          lease_end: i.leaseEnd,
+          monthly_rent: i.monthlyRent,
+          maintenance_charge: i.maintenance,
+          rent_due_day: i.rentDueDay,
+          annual_hike_pct: i.annualHikePct,
+          security_deposit: i.securityDeposit,
+          deposit_received: i.depositReceived,
+          deposit_mode: i.depositMode ?? null,
+          deposit_date: i.depositDate ?? null,
+          documents: i.documents ?? [],
+        },
+      ),
     );
     await this.refresh();
+    return res;
   }
 
   async activate(id: number) {
@@ -90,5 +94,94 @@ export class TenantsService {
   async endLease(id: number) {
     await firstValueFrom(this.http.post(`${this.base}${id}/end_lease`, {}));
     await this.refresh();
+  }
+
+  async getTenant(id: number) {
+    const r = await firstValueFrom(
+      this.http.get<any>(
+        environment.webserviceurl + `tenants/get_tenant/${id}`,
+      ),
+    );
+    return toTenant(r);
+  }
+
+  async updateTenant(id: number, c: Partial<TenantInput>) {
+    const r = await firstValueFrom(
+      this.http.put<any>(
+        environment.webserviceurl + `tenants/${id}/update_tenant`,
+        {
+          name: c.name,
+          mobile: c.mobile,
+          email: c.email,
+          id_type: c.idType,
+          id_number: c.idNumber,
+          works_at: c.worksAt,
+          occupants: c.occupants,
+          lease_start: c.leaseStart,
+          lease_end: c.leaseEnd,
+          monthly_rent: c.monthlyRent,
+          maintenance_charge: c.maintenance,
+          rent_due_day: c.rentDueDay,
+          annual_hike_pct: c.annualHikePct,
+          security_deposit: c.securityDeposit,
+          deposit_received: c.depositReceived,
+          deposit_mode: c.depositMode,
+          deposit_date: c.depositDate,
+        },
+      ),
+    );
+    return toTenant(r);
+  }
+
+  updateDocuments(id: number, documents: TenantInput['documents']) {
+    return firstValueFrom(
+      this.http.put<any>(
+        environment.webserviceurl + `tenants/${id}/documents`,
+        { documents },
+      ),
+    );
+  }
+
+  setDocumentFlags(
+    id: number,
+    documents: { key: string; received: boolean }[],
+  ) {
+    return firstValueFrom(
+      this.http.put<any>(
+        environment.webserviceurl + `tenants/${id}/documents`,
+        { documents },
+      ),
+    );
+  }
+
+  uploadDocument(id: number, key: string, file: File) {
+    const fd = new FormData();
+    fd.append('file', file);
+    return firstValueFrom(
+      this.http.post<any>(
+        environment.webserviceurl + `tenants/${id}/documents/${key}`,
+        fd,
+      ),
+    );
+  }
+
+  removeDocumentFile(id: number, key: string) {
+    return firstValueFrom(
+      this.http.delete<any>(
+        environment.webserviceurl + `tenants/${id}/documents/${key}/file`,
+      ),
+    );
+  }
+
+  async openDocument(id: number, key: string) {
+    const blob = await firstValueFrom(
+      this.http.get(
+        environment.webserviceurl + `tenants/${id}/documents/${key}/file`,
+        { responseType: 'blob' },
+      ),
+    );
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 }

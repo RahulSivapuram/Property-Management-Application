@@ -10,6 +10,7 @@ import { receiptLink, receiptMessage } from '../../shared/messages';
 
 import { IconComponent } from '../../icon/icon.component';
 import { environment } from '../../../environment';
+import { OwnerService } from '../../services/owner.service';
 
 @Component({
   selector: 'app-receipt-page',
@@ -157,8 +158,9 @@ import { environment } from '../../../environment';
 export class ReceiptPageComponent {
   private rent_service = inject(RentService);
   private router = inject(Router);
+  private owner_service = inject(OwnerService);
 
-  readonly business = environment.BUSINESS;
+  readonly business = this.owner_service.owners[0];
   readonly formatInr = formatInr;
   readonly monthLabel = monthLabel;
 

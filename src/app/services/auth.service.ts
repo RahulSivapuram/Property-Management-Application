@@ -91,6 +91,13 @@ export class AuthService {
   private lastWrite = 0;
   private loggingOut = false;
 
+  private access = signal<{ all: boolean; pages: string[] } | null>(null);
+  private loading?: Promise<void>;
+
+  ready() {
+    return (this.loading ??= this.loadAccess());
+  }
+
   private touch = () => {
     const now = Date.now();
     if (now - this.lastWrite < 5000) return;
@@ -144,6 +151,29 @@ export class AuthService {
     });
   }
 
+  private async loadAccess() {
+    try {
+      const m = await firstValueFrom(
+        this.http.get<{ all_pages: boolean; pages: string[] }>(
+          environment.webserviceurl + 'auth/me',
+        ),
+      );
+      this.access.set({ all: m.all_pages, pages: m.pages });
+    } catch {
+      this.access.set(null);
+    }
+  }
+
+  can = (key: string) => {
+    const a = this.access();
+    return !!a && (a.all || a.pages.includes(key));
+  };
+
+  resetAccess() {
+    this.access.set(null);
+    this.loading = undefined;
+  }
+
   private syncFromStorage() {
     const fresh = this.load();
     if (fresh) this.session.set(fresh);
@@ -175,9 +205,11 @@ export class AuthService {
         },
         true,
       );
+      this.resetAccess();
 
       this.notify.success('Login successful! Welcome back.');
     } catch (error) {
+      this.notify.warning('Invalid Email or Password');
       console.log(error);
     }
   }
@@ -191,7 +223,9 @@ export class AuthService {
             refresh_token: s.refreshToken,
           }),
         );
-
+        this.resetAccess();
+        localStorage.clear();
+        sessionStorage.clear();
         this.notify.success('Logged Out Successfully');
       }
     } catch {

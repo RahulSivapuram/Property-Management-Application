@@ -1,4 +1,11 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { IconComponent } from './icon/icon.component';
 import { BuildingsService } from './services/buildings.service';
@@ -47,6 +54,21 @@ export class AppComponent {
     });
   }
 
+  ngOnInit() {
+    this.authService.ready();
+  }
+
+  visibleNav = computed(() =>
+    this.nav
+      .map((g) => ({
+        ...g,
+        items: g.items.filter((i) =>
+          this.authService.can(i.path.replace(/^\//, '')),
+        ),
+      }))
+      .filter((g) => g.items.length),
+  );
+
   async pageLoad() {
     await this.building_service.getBuildings();
     this.buildings = this.building_service.buildings();
@@ -54,9 +76,9 @@ export class AppComponent {
     console.log('App_ts: ', this.buildings);
   }
 
-  selectBuilding(b: any) {
-    this.workspace.buildingFilter.set(b.id);
-    this.selectedOption.set(b ? b.name : '');
+  selectBuilding(b: { id: number; name: string } | null) {
+    this.workspace.buildingFilter.set(b?.id ?? 0);
+    this.selectedOption.set(b?.name ?? 'All buildings');
     this.isDropdownOpen.set(false);
   }
 
@@ -108,10 +130,10 @@ export class AppComponent {
         { label: 'Monthly closing', path: '/monthly-closing', icon: 'lock' },
       ],
     },
-    {
-      title: 'Security',
-      items: [{ label: 'Visitor gate', path: '/visitor-gate', icon: 'shield' }],
-    },
+    // {
+    //   title: 'Security',
+    //   items: [{ label: 'Visitor gate', path: '/visitor-gate', icon: 'shield' }],
+    // },
     {
       title: 'Admin',
       items: [
@@ -119,6 +141,11 @@ export class AppComponent {
           label: 'Users and roles',
           path: '/users-roles',
           icon: 'manage_accounts',
+        },
+        {
+          label: 'Owner Settinigs',
+          path: '/owner-settings',
+          icon: 'settings',
         },
       ],
     },

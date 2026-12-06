@@ -210,15 +210,28 @@ export class BuildingDetailPageComponent {
     console.log('onAddUnit : ', input);
 
     await this.units_service.addUnit(this.id(), input);
+    this.units_service.load(this.id());
+    this.building_service.getFloors(this.id());
     this.notify.success('Unit Added Successfully');
     this.dialog.set(null);
   }
 
-  onBulk(r: BulkResult) {
-    this.units_service.addUnitsBulk(this.id(), r.planned, r.template);
+  async onBulk(r: BulkResult) {
+    await this.units_service.addUnitsBulk(this.id(), r.planned, r.template);
+    this.units_service.load(this.id());
+    this.building_service.getFloors(this.id());
     this.notify.success('Units Added Successfully');
     this.dialog.set(null);
   }
 
-  onEdit(changes: BuildingChanges) {}
+  async onEdit(changes: BuildingChanges) {
+    try {
+      await this.building_service.updateBuilding(this.id(), changes);
+      this.dialog.set(null);
+      await this.building_service.getBuildings();
+      this.notify.success('Building updated successfully');
+    } catch (e: any) {
+      this.notify.error(e?.error?.detail ?? 'Could not update building');
+    }
+  }
 }

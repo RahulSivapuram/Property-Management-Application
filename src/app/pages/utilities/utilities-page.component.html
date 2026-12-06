@@ -305,5 +305,6 @@
     [error]="dialogError()"
     (save)="onAdd($event)"
     (cancel)="dialog.set(false)"
+    (buildingChange)="units_service.load($event)"
   />
 }

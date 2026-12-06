@@ -3,7 +3,6 @@ import { UserInput } from '../models/user.model';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environment';
 import { firstValueFrom } from 'rxjs';
-import { PAGE_ACCESS } from '../models/role_model';
 
 const LABEL: Record<string, string> = {
   super_admin: 'Owner',
@@ -12,8 +11,6 @@ const LABEL: Record<string, string> = {
   accountant: 'Accountant',
   security: 'Security',
 };
-const rolePages = (pages: string[] = []) =>
-  pages.includes('all_pages') ? PAGE_ACCESS.map((p) => p.key) : pages;
 
 @Injectable({ providedIn: 'root' })
 export class UsersService {
@@ -35,10 +32,10 @@ export class UsersService {
         phone: u.phone,
         active: u.is_active ?? u.active ?? true,
         role_id: rid,
-        role: LABEL[name] ?? name ?? '',
+        role: LABEL[name ?? ''] ?? name ?? '',
         allBuildings: ['super_admin', 'admin'].includes(name),
         buildingIds: u.building_ids ?? [],
-        pages: rolePages(r?.pages),
+        pages: this.rolePages(r?.pages),
       };
     }),
   );
@@ -49,9 +46,52 @@ export class UsersService {
       .map((u: any) => ({ id: u.id as number, name: u.name as string })),
   );
 
+  rolePages = (pages: (string | { key: string })[] = []): string[] =>
+    pages.map((p) => (typeof p === 'string' ? p : p.key));
+
   constructor(private http: HttpClient) {}
 
-  getUsers() {
+  PAGE_ACCESS = computed(() => {
+    const pages = new Map<string, string>();
+
+    this.roles().forEach((role) => {
+      (role.pages ?? []).forEach((page: any) => {
+        if (typeof page === 'string') {
+          pages.set(page, this.formatPageLabel(page));
+        } else {
+          pages.set(page.key, page.label);
+        }
+      });
+    });
+
+    return Array.from(pages, ([key, label]) => ({ key, label }));
+  });
+
+  ROLE_PAGES = computed<Record<string, string[]>>(() => {
+    const result: Record<string, string[]> = {};
+
+    this.roles().forEach((role) => {
+      result[role.role_name] = role.pages ?? [];
+    });
+
+    return result;
+  });
+
+  private formatPageLabel(key: string): string {
+    const labels: Record<string, string> = {
+      'rent-collection': 'Rent collection',
+      'electricity-water': 'Electricity and water',
+      'users-roles': 'Users and roles',
+      'owner-settings': 'Owner Settings',
+    };
+
+    return (
+      labels[key] ??
+      key.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    );
+  }
+
+  async getUsers() {
     return firstValueFrom(
       this.http.get<any[]>(environment.webserviceurl + 'users_roles/getusers'),
     ).then((res) => {
@@ -61,7 +101,7 @@ export class UsersService {
     });
   }
 
-  getRoles() {
+  async getRoles() {
     return firstValueFrom(
       this.http.get<any[]>(environment.webserviceurl + 'users_roles/getroles'),
     ).then((res) => this.roles.set(res));
@@ -70,13 +110,73 @@ export class UsersService {
   add(input: UserInput) {
     return firstValueFrom(
       this.http.post<{ user: any; temporary_password: string }>(
-        environment.webserviceurl + 'users_roles/create_user',
+        environment.webserviceurl + 'auth/create_user',
         {
           full_name: input.name,
           email: input.email,
           phone: input.phone,
           role_name: input.role.role_name,
         },
+      ),
+    );
+  }
+
+  async editUser(userId: number, input: UserInput) {
+    console.log('editUser', input);
+    await this.updateUser(userId, input);
+    return await this.updateUserRole(userId, input.role.role_name);
+  }
+
+  updateUser(userId: number, input: UserInput) {
+    return firstValueFrom(
+      this.http.put<any>(
+        environment.webserviceurl + `users_roles/update_user/${userId}`,
+        {
+          full_name: input.name,
+          email: input.email,
+          phone: input.phone,
+        },
+      ),
+    );
+  }
+
+  updateUserRole(userId: number, roleName: string) {
+    return firstValueFrom(
+      this.http.put<any>(
+        environment.webserviceurl + `users_roles/update_user_role/${userId}`,
+        {
+          role_name: roleName,
+        },
+      ),
+    );
+  }
+
+  updateRole(roleId: number, buildings: number[], pages: string[]) {
+    return firstValueFrom(
+      this.http.put<any>(
+        environment.webserviceurl + `users_roles/update_role/${roleId}`,
+        {
+          buildings,
+          pages,
+        },
+      ),
+    );
+  }
+
+  resetPassword(userId: number) {
+    return firstValueFrom(
+      this.http.post<{ temporary_password: string }>(
+        environment.webserviceurl + `users_roles/reset_password/${userId}`,
+        {},
+      ),
+    );
+  }
+
+  changePassword(userId: number, newPassword: string) {
+    return firstValueFrom(
+      this.http.post<{ message: string }>(
+        environment.webserviceurl + `users_roles/change_password/${userId}`,
+        { new_password: newPassword },
       ),
     );
   }

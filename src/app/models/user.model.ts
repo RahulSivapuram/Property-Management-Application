@@ -1,4 +1,4 @@
-import { PAGE_ACCESS, PageKey, Role } from './role_model';
+import { Role } from './role_model';
 
 export const ROLE_HINT: Record<any, string> = {
   Owner: 'Sees everything, in every building.',
@@ -6,9 +6,6 @@ export const ROLE_HINT: Record<any, string> = {
   Accountant: 'Handles rent, expenses, utilities, reports and closing.',
   Security: 'Manages visitor gate passes only.',
 };
-
-export const pageLabel = (key: PageKey) =>
-  PAGE_ACCESS.find((p) => p.key === key)?.label ?? key;
 
 export interface AppUser {
   id: string;
@@ -18,7 +15,7 @@ export interface AppUser {
   role: Role;
   allBuildings: boolean;
   buildingIds: number[];
-  pages: PageKey[];
+  pages: [];
   active: boolean;
   createdAt: string;
 }
