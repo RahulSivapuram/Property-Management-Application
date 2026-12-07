@@ -10,6 +10,8 @@ export const environment = {
 
   webserviceurl: 'https://pma-api-jbf0.onrender.com/api/v1/',
 
+  
+
   buildingConfig: {
     types: ['Residential', 'Commercial', 'mixed_use'] as const,
     themes: ['pink', 'blue', 'orange', 'purple'] as const,
