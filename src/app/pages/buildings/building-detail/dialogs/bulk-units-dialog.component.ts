@@ -130,11 +130,6 @@ const PREVIEW_LIMIT = 120;
         </label>
 
         <label [class]="ui.label">
-          Area (sq ft)
-          <input type="number" formControlName="areaSqFt" [class]="ui.input" />
-        </label>
-
-        <label [class]="ui.label">
           <span>Monthly rent <span [class]="ui.req">*</span></span>
           <input
             type="number"
@@ -226,14 +221,21 @@ const PREVIEW_LIMIT = 120;
         <button type="button" [class]="ui.btn" (click)="cancel.emit()">
           Cancel
         </button>
+
         <button
           type="submit"
           form="bulkForm"
           [class]="ui.btnPrimary"
-          [disabled]="!canSave()"
+          [disabled]="!canSave() || saving()"
         >
-          <app-icon name="Wand2" [size]="14" /> Make {{ planned().length }}
-          {{ planned().length === 1 ? 'unit' : 'units' }}
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Creating units...
+          } @else {
+            <app-icon name="Wand2" [size]="14" />
+            Make {{ planned().length }}
+            {{ planned().length === 1 ? 'unit' : 'units' }}
+          }
         </button>
       </div>
     </app-modal>
@@ -247,6 +249,7 @@ export class BulkUnitsDialogComponent {
 
   levels = input.required<number[]>();
   taken = input<string[]>([]);
+  saving = input(false);
 
   save = output<BulkResult>();
   cancel = output<void>();
@@ -266,7 +269,6 @@ export class BulkUnitsDialogComponent {
     firstFloor: new FormControl(0, { nonNullable: true }),
     perFloor: new FormControl<number | null>(null, Validators.min(0)),
     type: new FormControl<UnitType>('2 BHK', { nonNullable: true }),
-    areaSqFt: new FormControl<number | null>(null, Validators.min(0)),
     monthlyRent: new FormControl<number | null>(null, [
       Validators.required,
       Validators.min(0),
@@ -324,16 +326,19 @@ export class BulkUnitsDialogComponent {
   }
 
   submit() {
+    if (this.saving()) return;
+
     if (!this.canSave()) {
       this.form.markAllAsTouched();
       return;
     }
+
     const v = this.form.getRawValue();
+
     this.save.emit({
       planned: this.planned(),
       template: {
         type: v.type,
-        areaSqFt: v.areaSqFt ?? undefined,
         monthlyRent: v.monthlyRent ?? 0,
         maintenance: v.maintenance ?? 0,
         securityDeposit: v.securityDeposit ?? 0,

@@ -4,33 +4,64 @@
   aria-modal="true"
   aria-labelledby="add-expense-title"
 >
-  <form class="flex max-h-[92vh] w-full max-w-xl flex-col rounded-2xl bg-white shadow-2xl" (submit)="$event.preventDefault(); submit()">
+  <form
+    class="flex max-h-[92vh] w-full max-w-xl flex-col rounded-2xl bg-white shadow-2xl"
+    (submit)="$event.preventDefault(); submit()"
+  >
     <!-- Header -->
     <div class="flex items-start justify-between px-5 pt-5">
-      <h2 id="add-expense-title" class="text-sm font-bold text-gray-900">{{ isEdit() ? 'Edit expense' : 'Add an expense' }}</h2>
-      <button type="button" aria-label="Close" class="-mr-1 rounded-md px-2 text-lg leading-none text-gray-400 hover:text-gray-700" (click)="cancel.emit()">×</button>
+      <h2 id="add-expense-title" class="text-sm font-bold text-gray-900">
+        {{ isEdit() ? "Edit expense" : "Add an expense" }}
+      </h2>
+      <button
+        type="button"
+        aria-label="Close"
+        class="-mr-1 rounded-md px-2 text-lg leading-none text-gray-400 hover:text-gray-700"
+        (click)="cancel.emit()"
+      >
+        ×
+      </button>
     </div>
 
     <!-- Body -->
     <div class="flex-1 space-y-4 overflow-y-auto px-5 py-5">
       @if (error(); as msg) {
-        <p class="rounded-lg bg-red-50 px-3 py-2 text-[11px] font-medium text-red-700" role="alert">{{ msg }}</p>
+        <p
+          class="rounded-lg bg-red-50 px-3 py-2 text-[11px] font-medium text-red-700"
+          role="alert"
+        >
+          {{ msg }}
+        </p>
       }
 
       <div class="grid grid-cols-2 gap-x-3 gap-y-4">
         <div>
-          <label for="x-building" [class]="lbl">Building <span class="text-red-600">*</span></label>
+          <label for="x-building" [class]="lbl"
+            >Building <span class="text-red-600">*</span></label
+          >
           <select id="x-building" [class]="fld" (change)="onBuilding($event)">
             @for (b of buildings(); track b.id) {
-              <option [value]="b.id" [selected]="b.id === form().buildingId">{{ b.name }}</option>
+              <option [value]="b.id" [selected]="b.id === form().buildingId">
+                {{ b.name }}
+              </option>
             }
           </select>
-          @if (showErrors() && errs()['buildingId']; as m) { <p [class]="errCls">{{ m }}</p> }
+          @if (showErrors() && errs()["buildingId"]; as m) {
+            <p [class]="errCls">{{ m }}</p>
+          }
         </div>
         <div>
           <label for="x-date" [class]="lbl">Date of the bill</label>
-          <input id="x-date" type="date" [class]="fld" [value]="form().date" (input)="onText('date', $event)" />
-          @if (showErrors() && errs()['date']; as m) { <p [class]="errCls">{{ m }}</p> }
+          <input
+            id="x-date"
+            type="date"
+            [class]="fld"
+            [value]="form().date"
+            (input)="onText('date', $event)"
+          />
+          @if (showErrors() && errs()["date"]; as m) {
+            <p [class]="errCls">{{ m }}</p>
+          }
         </div>
       </div>
 
@@ -43,27 +74,54 @@
               [attr.aria-pressed]="form().category === c"
               [class]="
                 'rounded-full border px-2.5 py-1 text-[10px] font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#a8203d]/30 ' +
-                (form().category === c ? 'border-[#a8203d] bg-red-50 text-[#a8203d]' : 'border-gray-100 bg-gray-50 text-gray-600 hover:border-gray-300')
+                (form().category === c
+                  ? 'border-[#a8203d] bg-red-50 text-[#a8203d]'
+                  : 'border-gray-100 bg-gray-50 text-gray-600 hover:border-gray-300')
               "
               (click)="setCategory(c)"
-            >{{ c }}</button>
+            >
+              {{ c }}
+            </button>
           }
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-x-3 gap-y-4">
         <div>
-          <label for="x-amount" [class]="lbl">Amount (₹) <span class="text-red-600">*</span></label>
-          <input id="x-amount" type="number" min="0" [class]="fld" [value]="form().amount" (input)="onText('amount', $event)" />
-          @if (showErrors() && errs()['amount']; as m) { <p [class]="errCls">{{ m }}</p> }
+          <label for="x-amount" [class]="lbl"
+            >Amount (₹) <span class="text-red-600">*</span></label
+          >
+          <input
+            id="x-amount"
+            type="number"
+            min="0"
+            [class]="fld"
+            [value]="form().amount"
+            (input)="onText('amount', $event)"
+          />
+          @if (showErrors() && errs()["amount"]; as m) {
+            <p [class]="errCls">{{ m }}</p>
+          }
         </div>
         <div>
           <label for="x-vendor" [class]="lbl">Vendor</label>
-          <input id="x-vendor" type="text" [class]="fld" [value]="form().vendor" (input)="onText('vendor', $event)" />
+          <input
+            id="x-vendor"
+            type="text"
+            [class]="fld"
+            [value]="form().vendor"
+            (input)="onText('vendor', $event)"
+          />
         </div>
         <div class="col-span-2">
           <label for="x-desc" [class]="lbl">Description</label>
-          <input id="x-desc" type="text" [class]="fld" [value]="form().description" (input)="onText('description', $event)" />
+          <input
+            id="x-desc"
+            type="text"
+            [class]="fld"
+            [value]="form().description"
+            (input)="onText('description', $event)"
+          />
         </div>
       </div>
 
@@ -71,65 +129,144 @@
       <div>
         <span [class]="lbl">Bill</span>
         @if (form().billFileName; as fn) {
-          <div class="flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700">
+          <div
+            class="flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700"
+          >
             <span class="truncate">{{ fn }}</span>
-            <button type="button" class="text-gray-400 hover:text-red-600" [attr.aria-label]="'Remove ' + fn" (click)="removeFile()">×</button>
+            <button
+              type="button"
+              class="text-gray-400 hover:text-red-600"
+              [attr.aria-label]="'Remove ' + fn"
+              (click)="removeFile()"
+            >
+              ×
+            </button>
           </div>
         } @else {
-          <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-gray-300 px-3 py-2.5 text-xs text-gray-500 hover:bg-gray-50">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4" /><path d="m7 9 5-5 5 5" /><path d="M4 20h16" /></svg>
+          <label
+            class="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-gray-300 px-3 py-2.5 text-xs text-gray-500 hover:bg-gray-50"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 16V4" />
+              <path d="m7 9 5-5 5 5" />
+              <path d="M4 20h16" />
+            </svg>
             Upload the bill: photo or PDF
-            <input type="file" accept="image/*,application/pdf" class="sr-only" (change)="attach($event)" />
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              class="sr-only"
+              (change)="attach($event)"
+            />
           </label>
         }
-        <p class="mt-1 text-[10px] text-gray-400">Only the file name is kept for now. Uploading comes with the backend.</p>
+        <p class="mt-1 text-[10px] text-gray-400">
+          Only the file name is kept for now. Uploading comes with the backend.
+        </p>
       </div>
 
       <!-- Payment -->
       <div>
         <span [class]="lbl">Payment</span>
         <div class="inline-flex gap-1 rounded-lg bg-gray-100 p-1">
-          @for (s of [{ v: 'paid', l: 'Paid' }, { v: 'unpaid', l: 'To pay' }]; track s.v) {
+          @for (
+            s of [
+              { v: "paid", l: "Paid" },
+              { v: "unpaid", l: "To pay" },
+            ];
+            track s.v
+          ) {
             <button
               type="button"
               [attr.aria-pressed]="form().status === s.v"
               [class]="
                 'rounded-md px-4 py-1.5 text-[11px] font-semibold transition-colors ' +
-                (form().status === s.v ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800')
+                (form().status === s.v
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-500 hover:text-gray-800')
               "
               (click)="setStatus($any(s.v))"
-            >{{ s.l }}</button>
+            >
+              {{ s.l }}
+            </button>
           }
         </div>
       </div>
 
-      @if (form().status === 'paid') {
+      @if (form().status === "paid") {
         <div class="grid grid-cols-2 gap-x-3 gap-y-4">
           <div>
             <label for="x-paid" [class]="lbl">Paid on</label>
-            <input id="x-paid" type="date" [class]="fld" [value]="form().paidOn" (input)="onText('paidOn', $event)" />
-            @if (showErrors() && errs()['paidOn']; as m) { <p [class]="errCls">{{ m }}</p> }
+            <input
+              id="x-paid"
+              type="date"
+              [class]="fld"
+              [value]="form().paidOn"
+              (input)="onText('paidOn', $event)"
+            />
+            @if (showErrors() && errs()["paidOn"]; as m) {
+              <p [class]="errCls">{{ m }}</p>
+            }
           </div>
           <div>
             <label for="x-how" [class]="lbl">How</label>
             <select id="x-how" [class]="fld" (change)="onMode($event)">
               @for (m of modes; track m) {
-                <option [value]="m" [selected]="m === form().paymentMode">{{ m }}</option>
+                <option [value]="m" [selected]="m === form().paymentMode">
+                  {{ m }}
+                </option>
               }
             </select>
           </div>
           <div class="col-span-2">
             <label for="x-ref" [class]="lbl">Reference</label>
-            <input id="x-ref" type="text" [class]="fld" placeholder="Transaction or cheque number" [value]="form().reference" (input)="onText('reference', $event)" />
+            <input
+              id="x-ref"
+              type="text"
+              [class]="fld"
+              placeholder="Transaction or cheque number"
+              [value]="form().reference"
+              (input)="onText('reference', $event)"
+            />
           </div>
         </div>
       }
     </div>
 
     <!-- Footer -->
-    <div class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
-      <button type="button" [class]="ui.btn" (click)="cancel.emit()">Cancel</button>
-      <button type="submit" [class]="ui.btnPrimary">{{ isEdit() ? 'Save changes' : 'Add expense' }}</button>
+
+    <div
+      class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3"
+    >
+      <button
+        type="button"
+        [class]="ui.btn"
+        [disabled]="saving()"
+        (click)="cancel.emit()"
+      >
+        Cancel
+      </button>
+
+      <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()">
+        @if (saving()) {
+          <span class="flex items-center gap-2">
+            <span class="animate-spin">⏳</span>
+            {{ isEdit() ? "Updating..." : "Adding..." }}
+          </span>
+        } @else {
+          {{ isEdit() ? "Save changes" : "Add expense" }}
+        }
+      </button>
     </div>
   </form>
 </div>

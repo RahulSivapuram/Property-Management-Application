@@ -57,6 +57,7 @@
 @if (showAdd()) {
   <app-add-building-dialog
     [buildings]="this.buildings()"
+    [saving]="creating()"
     (save)="onCreate($event)"
     (cancel)="showAdd.set(false)"
   />

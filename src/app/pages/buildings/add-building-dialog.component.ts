@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   InjectionToken,
+  Input,
   OnInit,
   computed,
   inject,
@@ -131,7 +132,7 @@ export const BUILDING_CONFIG = new InjectionToken<BuildingConfig>(
         </label>
 
         <select formControlName="manager" [class]="ui.input">
-          <option value=""></option>
+          <option value="" [selected]="true">Managers</option>
           @for (m of managers(); track m.id) {
             <option [value]="m.id">{{ m.name }}</option>
           }
@@ -185,8 +186,21 @@ export const BUILDING_CONFIG = new InjectionToken<BuildingConfig>(
         <button type="button" [class]="ui.btn" (click)="cancel.emit()">
           Cancel
         </button>
-        <button type="submit" form="addBuildingForm" [class]="ui.btnPrimary">
-          <app-icon name="Plus" [size]="14" /> Add building
+        <button
+          type="submit"
+          form="addBuildingForm"
+          [disabled]="saving"
+          class="bg-[#a8203d] hover:bg-[#8a1a32] text-white px-4 py-2 rounded-lg font-semibold text-sm shadow-sm transition-colors flex items-center gap-1.5 mt-2"
+        >
+          @if (saving) {
+            <span
+              class="spinner-border spinner-border-sm me-2"
+              role="status"
+            ></span>
+            Creating...
+          } @else {
+            Add Building
+          }
         </button>
       </div>
     </app-modal>
@@ -206,6 +220,8 @@ export class AddBuildingDialogComponent implements OnInit {
   buildings = input.required<Building[]>();
   save = output<NewBuilding>();
   cancel = output<void>();
+
+  @Input() saving = false;
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -307,10 +323,12 @@ export class AddBuildingDialogComponent implements OnInit {
   }
 
   submit() {
+    if (this.saving) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
+
     const v = this.form.getRawValue();
     this.save.emit({
       name: normalize(v.name),

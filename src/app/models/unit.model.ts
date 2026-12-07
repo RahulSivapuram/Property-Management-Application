@@ -34,10 +34,8 @@ export interface Unit {
   floorLevel: number;
   number: string;
   type: string;
-  areaSqFt?: number;
   monthlyRent: number;
   maintenance: number;
-  parking?: string;
   status: UnitStatus;
   tenantName?: string;
   securityDeposit: number;
@@ -51,12 +49,7 @@ export type UnitInput = Omit<
 
 export type UnitTemplate = Pick<
   Unit,
-  | 'type'
-  | 'areaSqFt'
-  | 'monthlyRent'
-  | 'maintenance'
-  | 'securityDeposit'
-  | 'furnishing'
+  'type' | 'monthlyRent' | 'maintenance' | 'securityDeposit' | 'furnishing'
 >;
 
 export interface UnitSummary {

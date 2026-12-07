@@ -1,4 +1,4 @@
-import { Component, output, signal } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ModalComponent } from '../../../../shared/modal.component';
 import { IconComponent } from '../../../../icon/icon.component';
@@ -52,8 +52,22 @@ import { UI } from '../../../../shared/ui';
         <button type="button" [class]="ui.btn" (click)="cancel.emit()">
           Cancel
         </button>
-        <button type="submit" form="addFloorsForm" [class]="ui.btnPrimary">
-          <app-icon name="Check" [size]="14" /> Add
+        <button
+          type="submit"
+          form="addFloorsForm"
+          [class]="ui.btnPrimary"
+          [disabled]="saving()"
+        >
+          @if (saving()) {
+            <span
+              class="spinner-border spinner-border-sm me-2"
+              role="status"
+            ></span>
+            Adding...
+          } @else {
+            <app-icon name="Check" [size]="14" />
+            Add
+          }
         </button>
       </div>
     </app-modal>
@@ -64,6 +78,7 @@ export class AddFloorsDialogComponent {
 
   save = output<{ from: number; to: number }>();
   cancel = output<void>();
+  saving = input(false);
 
   private tried = signal(false);
 
@@ -84,6 +99,7 @@ export class AddFloorsDialogComponent {
   }
 
   submit() {
+    if (this.saving()) return;
     this.tried.set(true);
     const { from, to } = this.form.getRawValue();
     if (from == null || to == null || this.problem()) return;

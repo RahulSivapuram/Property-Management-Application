@@ -95,10 +95,25 @@
     <div
       class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3"
     >
-      <button type="button" [class]="ui.btn" (click)="cancel.emit()">
+      <button
+        type="button"
+        [class]="ui.btn"
+        [disabled]="saving()"
+        (click)="cancel.emit()"
+      >
         Cancel
       </button>
-      <button type="submit" [class]="ui.btnPrimary">Save changes</button>
+
+      <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()">
+        @if (saving()) {
+          <span class="flex items-center gap-2">
+            <span class="animate-spin">⏳</span>
+            Saving...
+          </span>
+        } @else {
+          Save changes
+        }
+      </button>
     </div>
   </form>
 </div>

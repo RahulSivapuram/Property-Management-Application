@@ -62,6 +62,7 @@ export class AddExpenseDialogComponent implements OnInit {
   save = output<ExpenseInput>();
   cancel = output<void>();
 
+  saving = input(false);
   readonly ui = UI;
   readonly categories = EXPENSE_CATEGORIES;
   readonly modes = PAYMENT_MODES;
@@ -144,10 +145,13 @@ export class AddExpenseDialogComponent implements OnInit {
   // ---------- save ----------
 
   submit() {
+    if (this.saving()) return;
+
     if (Object.keys(this.errs()).length) {
       this.showErrors.set(true);
       return;
     }
+
     this.save.emit(this.toInput());
   }
 

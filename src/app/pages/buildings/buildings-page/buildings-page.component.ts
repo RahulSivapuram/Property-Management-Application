@@ -6,6 +6,7 @@ import { IconComponent } from '../../../icon/icon.component';
 import { RouterLink } from '@angular/router';
 import { AddBuildingDialogComponent } from '../add-building-dialog.component';
 import { NotificationService } from '../../../services/notification.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-buildings-page',
@@ -21,8 +22,10 @@ import { NotificationService } from '../../../services/notification.service';
 })
 export class BuildingsPageComponent {
   building_service = inject(BuildingsService);
-  buildings = this.building_service.buildings;
   notification_service = inject(NotificationService);
+
+  buildings = this.building_service.buildings;
+
   summary = computed(() => {
     const list = this.buildings();
 
@@ -32,27 +35,37 @@ export class BuildingsPageComponent {
       occupiedUnits: list.reduce((sum, b) => sum + (b.occupiedUnits || 0), 0),
     };
   });
+
   showAdd = signal(false);
   added = signal<Building | null>(null);
+  creating = signal(false);
 
   ngOnInit() {
     this.building_service.getBuildings();
   }
 
   async onCreate(input: any) {
-    this.building_service.addBuilding(input).subscribe({
-      next: (response) => {
-        console.log('Building Creation :', response);
-        this.notification_service.success('Building Is Successfully Created');
-        this.building_service.getBuildings();
-      },
-      error: (error) => {
-        console.log(error);
+    if (this.creating()) return;
 
-        this.notification_service.error('Building Creation Failed');
-      },
-    });
+    this.creating.set(true);
+    this.building_service
+      .addBuilding(input)
+      .pipe(finalize(() => this.creating.set(false)))
+      .subscribe({
+        next: (response) => {
+          console.log('Building Creation:', response);
 
-    this.showAdd.set(false);
+          this.notification_service.success('Building Is Successfully Created');
+
+          this.showAdd.set(false);
+          this.building_service.getBuildings();
+        },
+
+        error: (error) => {
+          console.error(error);
+
+          this.notification_service.error('Building Creation Failed');
+        },
+      });
   }
 }

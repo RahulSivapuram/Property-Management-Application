@@ -207,6 +207,7 @@
   <app-add-tenant-dialog
     [options]="vacantOptions()"
     [error]="dialogError()"
+    [saving]="addingTenant()"
     (save)="onAdd($event)"
     (cancel)="dialog.set(null)"
   />

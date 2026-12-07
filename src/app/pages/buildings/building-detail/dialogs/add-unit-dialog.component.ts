@@ -71,11 +71,6 @@ import { UI } from '../../../../shared/ui';
         </label>
 
         <label [class]="ui.label">
-          Area (sq ft)
-          <input type="number" formControlName="areaSqFt" [class]="ui.input" />
-        </label>
-
-        <label [class]="ui.label">
           <span>Monthly rent <span [class]="ui.req">*</span></span>
           <input
             type="number"
@@ -103,12 +98,6 @@ import { UI } from '../../../../shared/ui';
             formControlName="securityDeposit"
             [class]="ui.input"
           />
-        </label>
-
-        <label [class]="ui.label">
-          Parking
-          <input formControlName="parking" [class]="ui.input" />
-          <span [class]="ui.hint">Slot, for example P1-04, 2 cars</span>
         </label>
 
         <label [class]="ui.label">
@@ -145,8 +134,18 @@ import { UI } from '../../../../shared/ui';
         <button type="button" [class]="ui.btn" (click)="cancel.emit()">
           Cancel
         </button>
-        <button type="submit" form="addUnitForm" [class]="ui.btnPrimary">
-          <app-icon name="Check" [size]="14" /> Save
+        <button
+          type="submit"
+          form="addUnitForm"
+          [class]="ui.btnPrimary"
+          [disabled]="saving() || form.invalid"
+        >
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Saving...
+          } @else {
+            <app-icon name="Check" [size]="14" /> Save
+          }
         </button>
       </div>
     </app-modal>
@@ -163,6 +162,8 @@ export class AddUnitDialogComponent {
 
   save = output<UnitInput>();
   cancel = output<void>();
+
+  saving = input(false);
 
   form = new FormGroup({
     number: new FormControl('', {
@@ -181,14 +182,12 @@ export class AddUnitDialogComponent {
     }),
     floorLevel: new FormControl(0, { nonNullable: true }),
     type: new FormControl<UnitType>('2 BHK', { nonNullable: true }),
-    areaSqFt: new FormControl<number | null>(null, Validators.min(0)),
     monthlyRent: new FormControl<number | null>(null, [
       Validators.required,
       Validators.min(0),
     ]),
     maintenance: new FormControl<number | null>(null, Validators.min(0)),
     securityDeposit: new FormControl<number | null>(null, Validators.min(0)),
-    parking: new FormControl('', { nonNullable: true }),
     furnishing: new FormControl<Furnishing>('Unfurnished', {
       nonNullable: true,
     }),
@@ -207,36 +206,24 @@ export class AddUnitDialogComponent {
   }
 
   submit() {
+    if (this.saving()) return;
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
+
     const v = this.form.getRawValue();
-    this.save.emit(
-      {
-        number: v.number.trim(),
-        floorLevel: v.floorLevel,
-        type: v.type,
-        areaSqFt: v.areaSqFt ?? undefined,
-        monthlyRent: v.monthlyRent ?? 0,
-        maintenance: v.maintenance ?? 0,
-        securityDeposit: v.securityDeposit ?? 0,
-        parking: v.parking.trim() || undefined,
-        furnishing: v.furnishing,
-        status: v.status,
-      },
-      // {
-      //   number: 'A-101',
-      //   floorLevel: 0,
-      //   type: '2 BHK',
-      //   areaSqFt: 1200,
-      //   monthlyRent: 35000,
-      //   maintenance: 3000,
-      //   securityDeposit: 120000,
-      //   parking: 'P1-01',
-      //   furnishing: 'Unfurnished',
-      //   status: 'vacant',
-      // },
-    );
+
+    this.save.emit({
+      number: v.number.trim(),
+      floorLevel: v.floorLevel,
+      type: v.type,
+      monthlyRent: v.monthlyRent ?? 0,
+      maintenance: v.maintenance ?? 0,
+      securityDeposit: v.securityDeposit ?? 0,
+      furnishing: v.furnishing,
+      status: v.status,
+    });
   }
 }

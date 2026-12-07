@@ -152,6 +152,7 @@
   @switch (dialog()) {
     @case ("floors") {
       <app-add-floors-dialog
+        [saving]="addingFloors()"
         (save)="onAddFloors($event)"
         (cancel)="dialog.set(null)"
       />
@@ -160,6 +161,7 @@
       <app-add-unit-dialog
         [levels]="levels()"
         [taken]="taken()"
+        [saving]="addingUnit()"
         (save)="onAddUnit($event)"
         (cancel)="dialog.set(null)"
       />
@@ -168,6 +170,7 @@
       <app-bulk-units-dialog
         [levels]="levels()"
         [taken]="taken()"
+        [saving]="addingBulk()"
         (save)="onBulk($event)"
         (cancel)="dialog.set(null)"
       />
@@ -175,6 +178,7 @@
     @case ("edit") {
       <app-edit-building-dialog
         [building]="b"
+        [saving]="updating()"
         (save)="onEdit($event)"
         (cancel)="dialog.set(null)"
       />

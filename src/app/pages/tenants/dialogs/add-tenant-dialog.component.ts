@@ -30,7 +30,6 @@ interface Form {
   email: string;
   idType: IdType;
   idNumber: string;
-  worksAt: string;
   occupants: string;
   leaseStart: string;
   leaseEnd: string;
@@ -86,6 +85,8 @@ export class AddTenantDialogComponent {
   readonly formatInr = formatInr;
   readonly formatDate = formatDate;
   readonly floorLabel = floorLabel;
+
+  saving = input(false);
 
   readonly fld =
     'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#a8203d] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/20';
@@ -248,14 +249,21 @@ export class AddTenantDialogComponent {
   }
 
   submit(activate: boolean) {
+    if (this.saving()) return;
+
     const bad = this.firstInvalidStep();
+
     if (bad !== -1) {
-      // Take the person to the first step that needs fixing.
       this.step.set(bad);
       this.showErrors.set(true);
       return;
     }
-    this.save.emit({ input: this.toInput(), activate, files: this.files });
+
+    this.save.emit({
+      input: this.toInput(),
+      activate,
+      files: this.files,
+    });
   }
 
   stepValid(i: number): boolean {
@@ -281,7 +289,6 @@ export class AddTenantDialogComponent {
       email: '',
       idType: 'Aadhaar',
       idNumber: '',
-      worksAt: '',
       occupants: '1',
       leaseStart: start,
       leaseEnd: defaultLeaseEnd(start),
@@ -356,7 +363,6 @@ export class AddTenantDialogComponent {
       email: f.email.trim() || undefined,
       idType: f.idType,
       idNumber: f.idNumber.trim() || undefined,
-      worksAt: f.worksAt.trim() || undefined,
       occupants: num(f.occupants),
       leaseStart: f.leaseStart,
       leaseEnd: f.leaseEnd,

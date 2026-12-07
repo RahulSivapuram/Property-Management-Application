@@ -50,10 +50,8 @@ export class UnitsPageComponent {
     { label: 'Unit', align: 'text-left' },
     { label: 'Building', align: 'text-left' },
     { label: 'Type', align: 'text-left' },
-    { label: 'Area', align: 'text-right' },
     { label: 'Rent', align: 'text-right' },
     { label: 'Maint.', align: 'text-right' },
-    { label: 'Parking', align: 'text-left' },
     { label: 'Tenant', align: 'text-left' },
     { label: 'Status', align: 'text-left' },
   ];
@@ -163,7 +161,7 @@ export class UnitsPageComponent {
   }
 
   private haystack(u: Unit): string {
-    return [u.number, u.tenantName, u.type, u.parking]
+    return [u.number, u.tenantName, u.type]
       .filter(Boolean)
       .join(' ')
       .toLowerCase();

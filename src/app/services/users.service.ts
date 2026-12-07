@@ -1,8 +1,9 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { UserInput } from '../models/user.model';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../environment';
 import { firstValueFrom } from 'rxjs';
+import { NotificationService } from './notification.service';
 
 const LABEL: Record<string, string> = {
   super_admin: 'Owner',
@@ -16,6 +17,8 @@ const LABEL: Record<string, string> = {
 export class UsersService {
   private raw = signal<any[]>([]);
   roles = signal<any[]>([]);
+
+  notify = inject(NotificationService);
 
   users = computed(() =>
     this.raw().map((u) => {
@@ -92,19 +95,48 @@ export class UsersService {
   }
 
   async getUsers() {
-    return firstValueFrom(
-      this.http.get<any[]>(environment.webserviceurl + 'users_roles/getusers'),
-    ).then((res) => {
-      console.log(res);
-
+    try {
+      const res = await firstValueFrom(
+        this.http.get<any[]>(
+          environment.webserviceurl + 'users_roles/getusers',
+        ),
+      );
       this.raw.set(res);
-    });
+    } catch (error) {
+      console.log('getRoles', error);
+
+      if (error instanceof HttpErrorResponse) {
+        if (error.status === 403) {
+          this.notify.error('You do not have enough permissions');
+          return;
+        }
+      }
+
+      this.notify.error('Failed to fetch roles');
+    }
   }
 
   async getRoles() {
-    return firstValueFrom(
-      this.http.get<any[]>(environment.webserviceurl + 'users_roles/getroles'),
-    ).then((res) => this.roles.set(res));
+    try {
+      const res = await firstValueFrom(
+        this.http.get<any[]>(
+          environment.webserviceurl + 'users_roles/getroles',
+        ),
+      );
+
+      this.roles.set(res);
+    } catch (error) {
+      console.log('getRoles', error);
+
+      if (error instanceof HttpErrorResponse) {
+        if (error.status === 403) {
+          this.notify.error('You do not have enough permissions');
+          return;
+        }
+      }
+
+      this.notify.error('Failed to fetch roles');
+    }
   }
 
   add(input: UserInput) {

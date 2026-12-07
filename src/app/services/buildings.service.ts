@@ -74,6 +74,16 @@ export class BuildingsService {
     }));
   }
 
+  addFloors(buildingId: number, fromFloor: number, toFloor: number) {
+    return this.http.post(
+      `${environment.webserviceurl}buildings/${buildingId}/floors`,
+      {
+        from_floor: fromFloor,
+        to_floor: toFloor,
+      },
+    );
+  }
+
   async getBuildings() {
     try {
       const res = await firstValueFrom(

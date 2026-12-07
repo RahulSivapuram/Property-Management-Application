@@ -31,6 +31,7 @@ export class TenantDetailPageComponent {
   private notify = inject(NotificationService);
   tenants_service = inject(TenantsService);
 
+  updatingTenant = signal(false);
   readonly ui = UI;
   readonly formatInr = formatInr;
   readonly formatDate = formatDate;
@@ -189,19 +190,31 @@ export class TenantDetailPageComponent {
   }
 
   async onEdit(changes: TenantChanges) {
+    if (this.updatingTenant()) return;
+
     const t = this.tenant();
     if (!t) return;
+
+    this.updatingTenant.set(true);
+
     try {
       await this.tenants_service.updateTenant(t.id, changes);
       await this.tenants_service.load();
+
       this.editing.set(false);
-      this.notify.success('Tenant updated');
+      this.notify.success('Tenant updated successfully');
     } catch (e: any) {
+      console.error('onEdit:', e);
+
+      const detail = e?.error?.detail;
+
       this.dialogError.set(
-        e.error?.detail?.[0]?.msg ??
-          e.error?.detail ??
-          'Could not update the tenant.',
+        Array.isArray(detail)
+          ? detail.map((x: any) => x.msg).join(', ')
+          : (detail ?? 'Could not update the tenant.'),
       );
+    } finally {
+      this.updatingTenant.set(false);
     }
   }
 }

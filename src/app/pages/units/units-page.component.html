@@ -2,7 +2,11 @@
   <!-- Header -->
   <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
     <div>
-      <h2 class="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#a8203d]">Property</h2>
+      <h2
+        class="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#a8203d]"
+      >
+        Property
+      </h2>
       <h1 class="mb-1 text-3xl font-bold text-gray-900">Units</h1>
       <p class="text-xs text-gray-500">{{ subtitle() }}</p>
     </div>
@@ -12,20 +16,30 @@
         <button type="button" [class]="ui.btn" (click)="dialog.set('unit')">
           <app-icon name="Plus" [size]="14" /> Add a unit
         </button>
-        <button type="button" [class]="ui.btnPrimary" (click)="dialog.set('bulk')">
+        <button
+          type="button"
+          [class]="ui.btnPrimary"
+          (click)="dialog.set('bulk')"
+        >
           <app-icon name="Wand2" [size]="14" /> Make units in bulk
         </button>
       </div>
     } @else {
-      <p class="mt-6 text-[11px] text-gray-400">Pick a building at the top to add units.</p>
+      <p class="mt-6 text-[11px] text-gray-400">
+        Pick a building at the top to add units.
+      </p>
     }
   </div>
 
-  <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+  <section
+    class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
+  >
     <!-- Search + status tabs -->
     <div class="flex flex-wrap items-center gap-3 border-b border-gray-100 p-3">
       <label class="relative min-w-[220px] flex-1">
-        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+        <span
+          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+        >
           <app-icon name="Search" [size]="14" />
         </span>
         <input
@@ -39,7 +53,13 @@
 
       <div class="flex gap-1 rounded-lg bg-gray-100 p-1">
         @for (f of filters; track f.value) {
-          <button type="button" [class]="tabClass(f.value)" (click)="status.set(f.value)">{{ f.label }}</button>
+          <button
+            type="button"
+            [class]="tabClass(f.value)"
+            (click)="status.set(f.value)"
+          >
+            {{ f.label }}
+          </button>
         }
       </div>
     </div>
@@ -48,9 +68,13 @@
     <div class="overflow-x-auto">
       <table class="w-full min-w-[900px] text-left text-xs">
         <thead>
-          <tr class="bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+          <tr
+            class="bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500"
+          >
             @for (h of headers; track h.label) {
-              <th scope="col" [class]="'px-4 py-3 ' + h.align">{{ h.label }}</th>
+              <th scope="col" [class]="'px-4 py-3 ' + h.align">
+                {{ h.label }}
+              </th>
             }
           </tr>
         </thead>
@@ -59,26 +83,42 @@
             <tr class="border-t border-gray-100 hover:bg-gray-50/60">
               <td class="px-4 py-3">
                 <p class="font-bold text-gray-900">{{ row.unit.number }}</p>
-                <p class="text-[10px] text-gray-400">{{ floorLabel(row.unit.floorLevel) }}</p>
+                <p class="text-[10px] text-gray-400">
+                  {{ floorLabel(row.unit.floorLevel) }}
+                </p>
               </td>
               <td class="px-4 py-3 text-gray-700">{{ row.building }}</td>
               <td class="px-4 py-3 text-gray-700">{{ row.unit.type }}</td>
-              <td class="px-4 py-3 text-right tabular-nums text-gray-700">
-                {{ row.unit.areaSqFt ? (row.unit.areaSqFt.toLocaleString('en-IN') + ' sq ft') : '-' }}
+
+              <td
+                class="px-4 py-3 text-right tabular-nums font-medium text-gray-900"
+              >
+                {{ formatInr(row.unit.monthlyRent) }}
               </td>
-              <td class="px-4 py-3 text-right tabular-nums font-medium text-gray-900">{{ formatInr(row.unit.monthlyRent) }}</td>
-              <td class="px-4 py-3 text-right tabular-nums text-gray-700">{{ formatInr(row.unit.maintenance) }}</td>
-              <td class="px-4 py-3 text-gray-700">{{ row.unit.parking || '-' }}</td>
-              <td class="px-4 py-3 text-gray-700">{{ row.unit.tenantName || '-' }}</td>
+              <td class="px-4 py-3 text-right tabular-nums text-gray-700">
+                {{ formatInr(row.unit.maintenance) }}
+              </td>
+
+              <td class="px-4 py-3 text-gray-700">
+                {{ row.unit.tenantName || "-" }}
+              </td>
               <td class="px-4 py-3">
-                <span [class]="'inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ' + pill[row.unit.status].cls">
+                <span
+                  [class]="
+                    'inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ' +
+                    pill[row.unit.status].cls
+                  "
+                >
                   {{ pill[row.unit.status].label }}
                 </span>
               </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="9" class="px-4 py-14 text-center text-sm text-gray-400">
+              <td
+                colspan="9"
+                class="px-4 py-14 text-center text-sm text-gray-400"
+              >
                 @if (counts().total === 0) {
                   No units yet.
                 } @else {
@@ -98,10 +138,20 @@
 </div>
 
 @switch (dialog()) {
-  @case ('unit') {
-    <app-add-unit-dialog [levels]="levels()" [taken]="taken()" (save)="onAddUnit($event)" (cancel)="dialog.set(null)" />
+  @case ("unit") {
+    <app-add-unit-dialog
+      [levels]="levels()"
+      [taken]="taken()"
+      (save)="onAddUnit($event)"
+      (cancel)="dialog.set(null)"
+    />
   }
-  @case ('bulk') {
-    <app-bulk-units-dialog [levels]="levels()" [taken]="taken()" (save)="onBulk($event)" (cancel)="dialog.set(null)" />
+  @case ("bulk") {
+    <app-bulk-units-dialog
+      [levels]="levels()"
+      [taken]="taken()"
+      (save)="onBulk($event)"
+      (cancel)="dialog.set(null)"
+    />
   }
 }

@@ -41,6 +41,8 @@ export class EditTenantDialogComponent implements OnInit {
   save = output<TenantChanges>();
   cancel = output<void>();
 
+  saving = input(false);
+
   readonly ui = UI;
   readonly formatInr = formatInr;
   readonly fld =
@@ -56,7 +58,6 @@ export class EditTenantDialogComponent implements OnInit {
         { k: 'email', l: 'Email', t: 'email' },
         { k: 'idType', l: 'ID type', t: 'select', opts: ID_TYPES },
         { k: 'idNumber', l: 'ID number', t: 'text' },
-        { k: 'worksAt', l: 'Works at', t: 'text' },
         { k: 'occupants', l: 'People living or working here', t: 'number' },
       ],
     },
@@ -94,7 +95,6 @@ export class EditTenantDialogComponent implements OnInit {
       email: s(t.email),
       idType: s(t.idType),
       idNumber: s(t.idNumber),
-      worksAt: s(t.worksAt),
       occupants: s(t.occupants),
       leaseStart: s(t.leaseStart),
       leaseEnd: s(t.leaseEnd),
@@ -161,19 +161,22 @@ export class EditTenantDialogComponent implements OnInit {
   );
 
   submit() {
+    if (this.saving()) return;
+
     if (Object.keys(this.errs()).length) {
       this.showErrors.set(true);
       return;
     }
+
     const f = this.form();
     const received = num(f['depositReceived']) || 0;
+
     this.save.emit({
       name: f['name'].trim(),
       mobile: tenDigitMobile(f['mobile'])!,
       email: f['email'].trim() || null,
       idType: f['idType'] || null,
       idNumber: f['idNumber'].trim() || null,
-      worksAt: f['worksAt'].trim() || null,
       occupants: num(f['occupants']),
       leaseStart: f['leaseStart'],
       leaseEnd: f['leaseEnd'],

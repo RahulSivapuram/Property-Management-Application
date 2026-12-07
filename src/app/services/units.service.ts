@@ -17,10 +17,8 @@ const toUnit = (u: any): Unit =>
     floorLevel: u.floor_number,
     number: u.unit_number,
     type: u.unit_type ?? '',
-    areaSqFt: u.area_sqft ?? undefined,
     monthlyRent: u.monthly_rent,
     maintenance: u.maintenance_charge,
-    parking: u.parking_slot ?? undefined,
     status: u.status,
     tenantName: u.tenant_name ?? undefined,
   }) as Unit;
@@ -29,10 +27,8 @@ const toApi = (floorLevel: number, x: any) => ({
   unit_number: x.number,
   floor_number: floorLevel,
   unit_type: x.type,
-  area_sqft: x.areaSqFt ?? null,
   monthly_rent: x.monthlyRent ?? 0,
   maintenance_charge: x.maintenance ?? 0,
-  parking_slot: x.parking ?? null,
   status: x.status ?? 'vacant',
   security_deposit: x.securityDeposit ?? 0,
   furnishing: x.furnishing ?? null,
@@ -85,15 +81,6 @@ export class UnitsService {
 
   figuresOf(_id: number) {
     return { collected: 0, expenses: 0 };
-  }
-
-  addFloors(id: number, from: number, to: number) {
-    return firstValueFrom(
-      this.http.post(`${this.base}buildings/${id}/floors`, {
-        from_floor: from,
-        to_floor: to,
-      }),
-    );
   }
 
   async addUnit(id: number, input: UnitInput) {

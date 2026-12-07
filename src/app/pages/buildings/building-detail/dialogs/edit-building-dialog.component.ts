@@ -1,4 +1,4 @@
-import { Component, OnInit, input, output } from '@angular/core';
+import { Component, OnInit, inject, input, output } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -9,6 +9,7 @@ import { ModalComponent } from '../../../../shared/modal.component';
 import { Building } from '../../../../models/building';
 import { IconComponent } from '../../../../icon/icon.component';
 import { UI } from '../../../../shared/ui';
+import { UsersService } from '../../../../services/users.service';
 
 export type BuildingChanges = Pick<
   Building,
@@ -50,8 +51,9 @@ export type BuildingChanges = Pick<
 
         <label [class]="ui.label">
           Manager
-          <select formControlName="manager_id" [class]="ui.input">
+          <select formControlName="managerId" [class]="ui.input">
             <option [ngValue]="null">No manager</option>
+
             @for (m of managers(); track m.id) {
               <option [ngValue]="m.id">{{ m.name }}</option>
             }
@@ -87,8 +89,22 @@ export type BuildingChanges = Pick<
         <button type="button" [class]="ui.btn" (click)="cancel.emit()">
           Cancel
         </button>
-        <button type="submit" form="editBuildingForm" [class]="ui.btnPrimary">
-          <app-icon name="Check" [size]="14" /> Save
+        <button
+          type="submit"
+          form="editBuildingForm"
+          [class]="ui.btnPrimary"
+          [disabled]="saving() || form.invalid"
+        >
+          @if (saving()) {
+            <span
+              class="spinner-border spinner-border-sm me-2"
+              role="status"
+            ></span>
+            Saving...
+          } @else {
+            <app-icon name="Check" [size]="14" />
+            Save
+          }
         </button>
       </div>
     </app-modal>
@@ -102,7 +118,9 @@ export class EditBuildingDialogComponent implements OnInit {
     'mixed_use',
   ];
 
-  managers = input<{ id: number; name: string }[]>([]);
+  saving = input(false);
+  users_service = inject(UsersService);
+  managers = this.users_service.managers;
   building = input.required<Building>();
   save = output<BuildingChanges>();
   cancel = output<void>();
@@ -115,7 +133,7 @@ export class EditBuildingDialogComponent implements OnInit {
     type: new FormControl<Building['type']>('Residential', {
       nonNullable: true,
     }),
-    managerId: new FormControl<number | null>(null),
+    managerId: new FormControl<any | null>(null),
     location: new FormControl('', {
       nonNullable: true,
       validators: Validators.required,
@@ -125,10 +143,16 @@ export class EditBuildingDialogComponent implements OnInit {
 
   ngOnInit() {
     const b: any = this.building();
+    console.log('edit building : ', b);
+
+    if (!this.users_service.users().length) {
+      this.users_service.getRoles().then(() => this.users_service.getUsers());
+    }
+
     this.form.setValue({
       name: b.name,
       type: b.building_type ?? b.type,
-      managerId: b.manager_id ?? null,
+      managerId: b.managerId ?? b.manager_id ?? null,
       location: b.location,
       amenities: (b.amenities ?? []).join(', '),
     });

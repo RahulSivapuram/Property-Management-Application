@@ -41,6 +41,7 @@ export class ExpensesPageComponent {
   readonly compactInr = compactInr;
   readonly months = recentMonths(12);
 
+  savingExpense = signal(false);
   month = signal(currentMonth());
   category = signal<CategoryFilter>('all');
   dialog = signal<{ expense: Expense | null } | null>(null);
@@ -141,22 +142,40 @@ export class ExpensesPageComponent {
   }
 
   async onSave(input: ExpenseInput) {
+    if (this.savingExpense()) return;
+
     const editing = this.dialog()?.expense;
+    this.savingExpense.set(true);
+
     try {
-      if (editing) await this.expenses_service.updateExpense(editing.id, input);
-      else await this.expenses_service.addExpense(input);
-      this.notify.success('Saved Successfully');
-    } catch (e: any) {
-      this.dialogError.set(
-        e.error?.detail?.[0]?.msg ??
-          e.error?.detail ??
-          'Could not save the expense.',
+      if (editing) {
+        await this.expenses_service.updateExpense(editing.id, input);
+      } else {
+        await this.expenses_service.addExpense(input);
+      }
+
+      this.dialog.set(null);
+      this.notify.success(
+        editing ? 'Expense updated successfully' : 'Expense added successfully',
       );
-      return;
+
+      const m = monthKey(input.date);
+      if (this.months.some((x) => x.value === m)) {
+        this.month.set(m);
+      }
+    } catch (e: any) {
+      console.error('onSave:', e);
+
+      const detail = e?.error?.detail;
+
+      this.dialogError.set(
+        Array.isArray(detail)
+          ? detail.map((x: any) => x.msg).join(', ')
+          : (detail ?? 'Could not save the expense.'),
+      );
+    } finally {
+      this.savingExpense.set(false);
     }
-    this.dialog.set(null);
-    const m = monthKey(input.date);
-    if (this.months.some((x) => x.value === m)) this.month.set(m);
   }
 
   async markPaid(e: Expense) {

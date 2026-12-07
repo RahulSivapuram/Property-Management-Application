@@ -60,6 +60,9 @@ export class TenantsPageComponent {
   workspace = inject(WorkspaceService);
   notify = inject(NotificationService);
   private router = inject(Router);
+
+  addingTenant = signal(false);
+
   openTenant(id: number) {
     this.router.navigate(['/tenants', id]);
   }
@@ -180,11 +183,11 @@ export class TenantsPageComponent {
     this.dialog.set('add');
   }
 
-  // endLease(t: Tenant) {
-  //   if (confirm(`End the lease of ${t.name}? The unit becomes vacant.`)) {
-  //     this.run(() => this.tenants_service.endLease(t.id));
-  //   }
-  // }
+  endLease(t: Tenant) {
+    if (confirm(`End the lease of ${t.name}? The unit becomes vacant.`)) {
+      this.run(() => this.tenants_service.endLease(t.id));
+    }
+  }
 
   openWhatsapp(t: Tenant, unit: any, building: string) {
     const lines = [`Hello ${t.name},`, ''];
@@ -200,6 +203,9 @@ export class TenantsPageComponent {
   }
 
   async onAdd(r: AddTenantResult) {
+    if (this.addingTenant()) return;
+
+    this.addingTenant.set(true);
     const failed: string[] = [];
     try {
       const res = await this.tenants_service.addTenant(r.input, r.activate);
@@ -242,7 +248,7 @@ export class TenantsPageComponent {
   }
 
   private haystack(t: Tenant, unit: string): string {
-    return [t.name, t.mobile, unit, t.worksAt, t.email]
+    return [t.name, t.mobile, unit, t.email]
       .filter(Boolean)
       .join(' ')
       .toLowerCase();

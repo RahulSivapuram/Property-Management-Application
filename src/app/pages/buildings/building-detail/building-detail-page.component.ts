@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 
 import { AddFloorsDialogComponent } from './dialogs/add-floors-dialog.component';
 import { AddUnitDialogComponent } from './dialogs/add-unit-dialog.component';
@@ -77,7 +77,11 @@ export class BuildingDetailPageComponent {
     { size: 'h-20 w-12', windows: Array(8).fill(0) },
   ];
 
+  addingFloors = signal(false);
   dialog = signal<Dialog>(null);
+  updating = signal(false);
+  addingUnit = signal(false);
+  addingBulk = signal(false);
 
   private id = toSignal(
     this.route.paramMap.pipe(map((p) => Number(p.get('id')))),
@@ -200,38 +204,111 @@ export class BuildingDetailPageComponent {
 
   // ---------- dialog results ----------
 
-  onAddFloors(r: { from: number; to: number }) {
-    this.units_service.addFloors(this.id(), r.from, r.to);
-    this.notify.success('Floor Added Successfully');
-    this.dialog.set(null);
+  async onAddFloors(data: { from: number; to: number }) {
+    if (this.addingFloors()) return;
+
+    this.addingFloors.set(true);
+
+    try {
+      await firstValueFrom(
+        this.building_service.addFloors(this.id(), data.from, data.to),
+      );
+
+      await this.building_service.getFloors(this.id());
+
+      this.dialog.set(null);
+      this.notify.success('Floors added successfully');
+    } catch (error: any) {
+      console.log('onAddFloors', error);
+      this.notify.error(error?.error?.detail || 'Failed to add floors');
+    } finally {
+      this.addingFloors.set(false);
+    }
   }
 
   async onAddUnit(input: UnitInput) {
-    console.log('onAddUnit : ', input);
+    if (this.addingUnit()) return;
 
-    await this.units_service.addUnit(this.id(), input);
-    this.units_service.load(this.id());
-    this.building_service.getFloors(this.id());
-    this.notify.success('Unit Added Successfully');
-    this.dialog.set(null);
+    this.addingUnit.set(true);
+
+    try {
+      await this.units_service.addUnit(this.id(), input);
+
+      this.dialog.set(null);
+      this.notify.success('Unit added successfully');
+
+      this.units_service.load(this.id());
+      this.building_service.getFloors(this.id());
+      this.dialog.set(null);
+    } catch (error: any) {
+      console.log('onAddUnit:', error);
+
+      const detail = error?.error?.detail;
+
+      const message =
+        typeof detail === 'string'
+          ? detail
+          : Array.isArray(detail)
+            ? detail.map((e: any) => e.msg).join(', ')
+            : 'Failed to add unit. Please try again.';
+
+      this.notify.error(message);
+    } finally {
+      this.addingUnit.set(false);
+    }
   }
 
   async onBulk(r: BulkResult) {
-    await this.units_service.addUnitsBulk(this.id(), r.planned, r.template);
-    this.units_service.load(this.id());
-    this.building_service.getFloors(this.id());
-    this.notify.success('Units Added Successfully');
-    this.dialog.set(null);
+    if (this.addingBulk()) return;
+
+    this.addingBulk.set(true);
+
+    try {
+      await this.units_service.addUnitsBulk(this.id(), r.planned, r.template);
+
+      this.dialog.set(null);
+      this.notify.success('Units added successfully');
+
+      this.units_service.load(this.id());
+      this.building_service.getFloors(this.id());
+      this.dialog.set(null);
+    } catch (error: any) {
+      console.error('onBulk:', error);
+
+      const detail = error?.error?.detail;
+
+      const message =
+        typeof detail === 'string'
+          ? detail
+          : Array.isArray(detail)
+            ? detail.map((e: any) => e.msg).join(', ')
+            : 'Failed to create units. Please try again.';
+
+      this.notify.error(message);
+    } finally {
+      this.addingBulk.set(false);
+    }
   }
 
   async onEdit(changes: BuildingChanges) {
+    if (this.updating()) return;
+
+    this.updating.set(true);
+
     try {
       await this.building_service.updateBuilding(this.id(), changes);
+
       this.dialog.set(null);
+
       await this.building_service.getBuildings();
+
       this.notify.success('Building updated successfully');
     } catch (e: any) {
-      this.notify.error(e?.error?.detail ?? 'Could not update building');
+      console.log('onEdit Building', e?.error?.detail);
+
+      this.notify.error('Could not update building');
+    } finally {
+      this.updating.set(false);
     }
   }
 }
