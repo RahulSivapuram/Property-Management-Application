@@ -248,9 +248,6 @@ export class TenantsPageComponent {
   }
 
   private haystack(t: Tenant, unit: string): string {
-    return [t.name, t.mobile, unit, t.email]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
+    return [t.name, t.mobile, unit].filter(Boolean).join(' ').toLowerCase();
   }
 }

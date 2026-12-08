@@ -58,7 +58,6 @@ export class EditTenantDialogComponent implements OnInit {
         { k: 'email', l: 'Email', t: 'email' },
         { k: 'idType', l: 'ID type', t: 'select', opts: ID_TYPES },
         { k: 'idNumber', l: 'ID number', t: 'text' },
-        { k: 'occupants', l: 'People living or working here', t: 'number' },
       ],
     },
     {
@@ -95,7 +94,6 @@ export class EditTenantDialogComponent implements OnInit {
       email: s(t.email),
       idType: s(t.idType),
       idNumber: s(t.idNumber),
-      occupants: s(t.occupants),
       leaseStart: s(t.leaseStart),
       leaseEnd: s(t.leaseEnd),
       monthlyRent: s(t.monthlyRent),
@@ -124,9 +122,7 @@ export class EditTenantDialogComponent implements OnInit {
       e['mobile'] = 'Enter a valid 10-digit mobile number.';
     if (f['email']?.trim() && !/^\S+@\S+\.\S+$/.test(f['email'].trim()))
       e['email'] = 'Enter a valid email address.';
-    const people = num(f['occupants']);
-    if (!Number.isInteger(people) || people < 1)
-      e['occupants'] = 'At least 1 person.';
+
     if (!f['leaseStart']) e['leaseStart'] = 'Pick the lease start date.';
     if (!f['leaseEnd']) e['leaseEnd'] = 'Pick the lease end date.';
     else if (f['leaseStart'] && f['leaseEnd'] <= f['leaseStart'])
@@ -174,10 +170,8 @@ export class EditTenantDialogComponent implements OnInit {
     this.save.emit({
       name: f['name'].trim(),
       mobile: tenDigitMobile(f['mobile'])!,
-      email: f['email'].trim() || null,
       idType: f['idType'] || null,
       idNumber: f['idNumber'].trim() || null,
-      occupants: num(f['occupants']),
       leaseStart: f['leaseStart'],
       leaseEnd: f['leaseEnd'],
       monthlyRent: num(f['monthlyRent']),

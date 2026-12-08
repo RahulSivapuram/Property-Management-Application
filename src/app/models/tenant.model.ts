@@ -32,10 +32,8 @@ export interface Tenant {
   unitId: number;
   name: string;
   mobile: string;
-  email?: string;
   idType: IdType;
   idNumber?: string;
-  occupants: number;
   unitNumber: string;
   buildingName: string;
   leaseStart: string;

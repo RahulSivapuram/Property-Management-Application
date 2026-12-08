@@ -205,24 +205,6 @@
             </div>
 
             <div>
-              <label for="t-people" [class]="lbl"
-                >People living or working here</label
-              >
-              <input
-                id="t-people"
-                type="number"
-                min="1"
-                step="1"
-                [class]="fld"
-                [value]="form().occupants"
-                (input)="onText('occupants', $event)"
-              />
-              @if (showErrors() && errs()["occupants"]; as m) {
-                <p [class]="errCls">{{ m }}</p>
-              }
-            </div>
-
-            <div>
               <label for="t-start" [class]="lbl"
                 >Lease starts <span class="text-red-600">*</span></label
               >

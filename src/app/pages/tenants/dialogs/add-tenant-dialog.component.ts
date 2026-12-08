@@ -30,7 +30,6 @@ interface Form {
   email: string;
   idType: IdType;
   idNumber: string;
-  occupants: string;
   leaseStart: string;
   leaseEnd: string;
   monthlyRent: string;
@@ -289,7 +288,6 @@ export class AddTenantDialogComponent {
       email: '',
       idType: 'Aadhaar',
       idNumber: '',
-      occupants: '1',
       leaseStart: start,
       leaseEnd: defaultLeaseEnd(start),
       monthlyRent: '',
@@ -315,9 +313,7 @@ export class AddTenantDialogComponent {
       e[1]['mobile'] = 'Enter a valid 10-digit mobile number.';
     if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim()))
       e[1]['email'] = 'Enter a valid email address.';
-    const people = num(f.occupants);
-    if (!isWhole(people) || people < 1)
-      e[1]['occupants'] = 'At least 1 person.';
+
     if (!f.leaseStart) e[1]['leaseStart'] = 'Pick the lease start date.';
     if (!f.leaseEnd) e[1]['leaseEnd'] = 'Pick the lease end date.';
     else if (f.leaseStart && f.leaseEnd <= f.leaseStart)
@@ -360,10 +356,8 @@ export class AddTenantDialogComponent {
       unitId: unit.id,
       name: f.name.trim(),
       mobile: tenDigitMobile(f.mobile)!,
-      email: f.email.trim() || undefined,
       idType: f.idType,
       idNumber: f.idNumber.trim() || undefined,
-      occupants: num(f.occupants),
       leaseStart: f.leaseStart,
       leaseEnd: f.leaseEnd,
       monthlyRent: num(f.monthlyRent),
