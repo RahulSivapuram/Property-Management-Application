@@ -51,6 +51,8 @@ export class UnitsPageComponent {
     { label: 'Building', align: 'text-left' },
     { label: 'Type', align: 'text-left' },
     { label: 'Rent', align: 'text-right' },
+    { label: 'Deposit Tenure', align: 'text-right' },
+    { label: 'Parking Fees', align: 'text-right' },
     { label: 'Maint.', align: 'text-right' },
     { label: 'Tenant', align: 'text-left' },
     { label: 'Status', align: 'text-left' },

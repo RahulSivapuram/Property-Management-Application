@@ -95,6 +95,16 @@
               >
                 {{ formatInr(row.unit.monthlyRent) }}
               </td>
+              <td
+                class="px-4 py-3 text-right tabular-nums font-medium text-gray-900"
+              >
+                {{ row.unit.depositMonths }}
+              </td>
+              <td
+                class="px-4 py-3 text-right tabular-nums font-medium text-gray-900"
+              >
+                {{ formatInr(row.unit.parkingFees) }}
+              </td>
               <td class="px-4 py-3 text-right tabular-nums text-gray-700">
                 {{ formatInr(row.unit.maintenance) }}
               </td>

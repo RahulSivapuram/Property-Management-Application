@@ -40,6 +40,8 @@ export interface Unit {
   tenantName?: string;
   securityDeposit: number;
   furnishing: string;
+  parkingFees: number;
+  depositMonths: number;
 }
 
 export type UnitInput = Omit<
@@ -49,7 +51,13 @@ export type UnitInput = Omit<
 
 export type UnitTemplate = Pick<
   Unit,
-  'type' | 'monthlyRent' | 'maintenance' | 'securityDeposit' | 'furnishing'
+  | 'type'
+  | 'monthlyRent'
+  | 'maintenance'
+  | 'securityDeposit'
+  | 'furnishing'
+  | 'parkingFees'
+  | 'depositMonths'
 >;
 
 export interface UnitSummary {

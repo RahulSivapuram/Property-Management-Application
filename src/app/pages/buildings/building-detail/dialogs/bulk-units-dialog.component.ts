@@ -149,17 +149,42 @@ const PREVIEW_LIMIT = 120;
           <input
             type="number"
             formControlName="maintenance"
+            min="0"
             [class]="ui.input"
           />
+        </label>
+
+        <label [class]="ui.label">
+          Parking fees
+          <input
+            type="number"
+            formControlName="parkingFees"
+            min="0"
+            [class]="ui.input"
+            placeholder="Enter parking fees"
+          />
+        </label>
+
+        <label [class]="ui.label">
+          Deposit months *
+          <select formControlName="depositMonths" [class]="ui.input">
+            @for (m of depositMonthOptions; track m) {
+              <option [ngValue]="m">
+                {{ m }} {{ m === 1 ? 'month' : 'months' }}
+              </option>
+            }
+          </select>
         </label>
 
         <label [class]="ui.label">
           Security deposit
           <input
             type="number"
-            formControlName="securityDeposit"
-            [class]="ui.input"
+            [value]="calculatedDeposit()"
+            readonly
+            [class]="ui.input + ' bg-gray-50'"
           />
+          <span [class]="ui.hint"> Monthly rent × deposit months </span>
         </label>
 
         <label [class]="ui.label">
@@ -253,6 +278,7 @@ export class BulkUnitsDialogComponent {
 
   save = output<BulkResult>();
   cancel = output<void>();
+  readonly depositMonthOptions = [1, 2, 3, 4, 5, 6];
 
   form = new FormGroup({
     mode: new FormControl<NumberingMode>('sequential', { nonNullable: true }),
@@ -273,8 +299,14 @@ export class BulkUnitsDialogComponent {
       Validators.required,
       Validators.min(0),
     ]),
-    maintenance: new FormControl<number | null>(null, Validators.min(0)),
-    securityDeposit: new FormControl<number | null>(null, Validators.min(0)),
+    maintenance: new FormControl<number | null>(0, Validators.min(0)),
+
+    parkingFees: new FormControl<number | null>(0, [Validators.min(0)]),
+
+    depositMonths: new FormControl(2, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(1)],
+    }),
     furnishing: new FormControl<Furnishing>('Unfurnished', {
       nonNullable: true,
     }),
@@ -325,6 +357,12 @@ export class BulkUnitsDialogComponent {
     return `${this.ui.segBtn} ${this.value().mode === mode ? this.ui.segOn : this.ui.segOff}`;
   }
 
+  calculatedDeposit = computed(() => {
+    const v = this.value();
+
+    return (Number(v.monthlyRent) || 0) * (Number(v.depositMonths) || 0);
+  });
+
   submit() {
     if (this.saving()) return;
 
@@ -341,7 +379,9 @@ export class BulkUnitsDialogComponent {
         type: v.type,
         monthlyRent: v.monthlyRent ?? 0,
         maintenance: v.maintenance ?? 0,
-        securityDeposit: v.securityDeposit ?? 0,
+        parkingFees: v.parkingFees ?? 0,
+        depositMonths: v.depositMonths,
+        securityDeposit: this.calculatedDeposit(),
         furnishing: v.furnishing,
       },
     });

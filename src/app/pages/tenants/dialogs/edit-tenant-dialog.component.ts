@@ -21,7 +21,7 @@ export type TenantChanges = Partial<Record<keyof TenantInput, any>>;
 interface Field {
   k: string;
   l: string;
-  t: 'text' | 'tel' | 'email' | 'number' | 'date' | 'select';
+  t: 'text' | 'tel' | 'number' | 'date' | 'select';
   req?: boolean;
   span?: boolean;
   opts?: readonly string[];
@@ -55,7 +55,6 @@ export class EditTenantDialogComponent implements OnInit {
       fields: [
         { k: 'name', l: "Tenant's name", t: 'text', req: true, span: true },
         { k: 'mobile', l: 'Mobile (WhatsApp)', t: 'tel', req: true },
-        { k: 'email', l: 'Email', t: 'email' },
         { k: 'idType', l: 'ID type', t: 'select', opts: ID_TYPES },
         { k: 'idNumber', l: 'ID number', t: 'text' },
       ],
@@ -91,7 +90,6 @@ export class EditTenantDialogComponent implements OnInit {
     this.form.set({
       name: s(t.name),
       mobile: s(t.mobile),
-      email: s(t.email),
       idType: s(t.idType),
       idNumber: s(t.idNumber),
       leaseStart: s(t.leaseStart),
@@ -120,8 +118,6 @@ export class EditTenantDialogComponent implements OnInit {
     if (!f['name']?.trim()) e['name'] = "Enter the tenant's name.";
     if (!tenDigitMobile(f['mobile'] ?? ''))
       e['mobile'] = 'Enter a valid 10-digit mobile number.';
-    if (f['email']?.trim() && !/^\S+@\S+\.\S+$/.test(f['email'].trim()))
-      e['email'] = 'Enter a valid email address.';
 
     if (!f['leaseStart']) e['leaseStart'] = 'Pick the lease start date.';
     if (!f['leaseEnd']) e['leaseEnd'] = 'Pick the lease end date.';

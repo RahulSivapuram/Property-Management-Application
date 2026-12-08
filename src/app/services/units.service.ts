@@ -9,19 +9,22 @@ import { environment } from '../../environment';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
-const toUnit = (u: any): Unit =>
-  ({
-    id: u.id,
-    buildingId: u.building_id,
-    buildingName: u.building_name,
-    floorLevel: u.floor_number,
-    number: u.unit_number,
-    type: u.unit_type ?? '',
-    monthlyRent: u.monthly_rent,
-    maintenance: u.maintenance_charge,
-    status: u.status,
-    tenantName: u.tenant_name ?? undefined,
-  }) as Unit;
+const toUnit = (u: any): Unit => ({
+  id: u.id,
+  buildingId: u.building_id,
+  buildingName: u.building_name,
+  floorLevel: u.floor_number,
+  number: u.unit_number,
+  type: u.unit_type ?? '',
+  monthlyRent: Number(u.monthly_rent ?? 0),
+  maintenance: Number(u.maintenance_charge ?? 0),
+  status: u.status,
+  tenantName: u.tenant_name ?? undefined,
+  securityDeposit: Number(u.security_deposit ?? 0),
+  furnishing: u.furnishing ?? 'Unfurnished',
+  parkingFees: Number(u.parking_fees ?? 0),
+  depositMonths: Number(u.deposit_months ?? 2),
+});
 
 const toApi = (floorLevel: number, x: any) => ({
   unit_number: x.number,
@@ -29,8 +32,11 @@ const toApi = (floorLevel: number, x: any) => ({
   unit_type: x.type,
   monthly_rent: x.monthlyRent ?? 0,
   maintenance_charge: x.maintenance ?? 0,
+  parking_fees: x.parkingFees ?? 0,
+  deposit_months: x.depositMonths ?? 2,
+  security_deposit:
+    (Number(x.monthlyRent) || 0) * (Number(x.depositMonths) || 0),
   status: x.status ?? 'vacant',
-  security_deposit: x.securityDeposit ?? 0,
   furnishing: x.furnishing ?? null,
 });
 

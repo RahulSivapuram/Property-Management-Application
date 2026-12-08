@@ -27,7 +27,6 @@ export interface AddTenantResult {
 interface Form {
   name: string;
   mobile: string;
-  email: string;
   idType: IdType;
   idNumber: string;
   leaseStart: string;
@@ -285,7 +284,6 @@ export class AddTenantDialogComponent {
     return {
       name: '',
       mobile: '',
-      email: '',
       idType: 'Aadhaar',
       idNumber: '',
       leaseStart: start,
@@ -311,8 +309,6 @@ export class AddTenantDialogComponent {
     if (!f.name.trim()) e[1]['name'] = "Enter the tenant's name.";
     if (!tenDigitMobile(f.mobile))
       e[1]['mobile'] = 'Enter a valid 10-digit mobile number.';
-    if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim()))
-      e[1]['email'] = 'Enter a valid email address.';
 
     if (!f.leaseStart) e[1]['leaseStart'] = 'Pick the lease start date.';
     if (!f.leaseEnd) e[1]['leaseEnd'] = 'Pick the lease end date.';

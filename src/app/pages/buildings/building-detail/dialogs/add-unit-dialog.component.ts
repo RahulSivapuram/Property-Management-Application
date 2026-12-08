@@ -87,8 +87,31 @@ import { UI } from '../../../../shared/ui';
           <input
             type="number"
             formControlName="maintenance"
+            min="0"
             [class]="ui.input"
           />
+        </label>
+
+        <label [class]="ui.label">
+          Parking fees
+          <input
+            type="number"
+            formControlName="parkingFees"
+            min="0"
+            [class]="ui.input"
+            placeholder="Enter parking fees"
+          />
+        </label>
+
+        <label [class]="ui.label">
+          <span>Deposit months <span [class]="ui.req">*</span></span>
+          <select formControlName="depositMonths" [class]="ui.input">
+            @for (m of depositMonthOptions; track m) {
+              <option [ngValue]="m">
+                {{ m }} {{ m === 1 ? 'month' : 'months' }}
+              </option>
+            }
+          </select>
         </label>
 
         <label [class]="ui.label">
@@ -96,8 +119,12 @@ import { UI } from '../../../../shared/ui';
           <input
             type="number"
             formControlName="securityDeposit"
-            [class]="ui.input"
+            readonly
+            [class]="ui.input + ' bg-gray-50'"
           />
+          <span class="text-[10px] text-gray-400">
+            Monthly rent × deposit months
+          </span>
         </label>
 
         <label [class]="ui.label">
@@ -157,6 +184,8 @@ export class AddUnitDialogComponent {
   readonly furnishings = FURNISHINGS;
   readonly floorLabel = floorLabel;
 
+  readonly depositMonthOptions = [1, 2, 3, 4, 5, 6];
+
   levels = input.required<number[]>();
   taken = input<string[]>([]);
 
@@ -186,8 +215,19 @@ export class AddUnitDialogComponent {
       Validators.required,
       Validators.min(0),
     ]),
-    maintenance: new FormControl<number | null>(null, Validators.min(0)),
-    securityDeposit: new FormControl<number | null>(null, Validators.min(0)),
+    maintenance: new FormControl<number | null>(0, Validators.min(0)),
+
+    parkingFees: new FormControl<number | null>(0, Validators.min(0)),
+
+    depositMonths: new FormControl(2, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(1)],
+    }),
+
+    securityDeposit: new FormControl<number | null>({
+      value: 0,
+      disabled: true,
+    }),
     furnishing: new FormControl<Furnishing>('Unfurnished', {
       nonNullable: true,
     }),
@@ -221,9 +261,18 @@ export class AddUnitDialogComponent {
       type: v.type,
       monthlyRent: v.monthlyRent ?? 0,
       maintenance: v.maintenance ?? 0,
+      parkingFees: v.parkingFees ?? 0,
+      depositMonths: v.depositMonths,
       securityDeposit: v.securityDeposit ?? 0,
       furnishing: v.furnishing,
       status: v.status,
     });
+  }
+
+  updateSecurityDeposit() {
+    const rent = Number(this.form.controls.monthlyRent.value) || 0;
+    const months = this.form.controls.depositMonths.value;
+
+    this.form.controls.securityDeposit.setValue(rent * months);
   }
 }

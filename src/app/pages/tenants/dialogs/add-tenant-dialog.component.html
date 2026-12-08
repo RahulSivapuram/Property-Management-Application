@@ -169,19 +169,6 @@
                 <p [class]="errCls">{{ m }}</p>
               }
             </div>
-            <div>
-              <label for="t-email" [class]="lbl">Email</label>
-              <input
-                id="t-email"
-                type="email"
-                [class]="fld"
-                [value]="form().email"
-                (input)="onText('email', $event)"
-              />
-              @if (showErrors() && errs()["email"]; as m) {
-                <p [class]="errCls">{{ m }}</p>
-              }
-            </div>
 
             <div>
               <label for="t-idtype" [class]="lbl">ID type</label>
