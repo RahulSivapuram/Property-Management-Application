@@ -10,7 +10,9 @@ import {
 import { TenantsService } from '../../services/tenants.service';
 import { NotificationService } from '../../services/notification.service';
 import { WhatsappDialogComponent } from '../../shared/whatsapp-dialog/whatsapp-dialog.component';
-import { IconComponent } from '../../icon/icon.component';
+import { RentService } from '../../services/rent.service';
+import { monthLabel } from '../../shared/dates';
+
 import { formatInr } from '../../shared/inr.pipe';
 import { formatDate } from '../../shared/dates';
 import { UI } from '../../shared/ui';
@@ -18,11 +20,19 @@ import {
   TenantChanges,
   EditTenantDialogComponent,
 } from '../tenants/dialogs/edit-tenant-dialog.component';
+import {
+  PendingDue,
+  EndLeaseDialogComponent,
+} from '../end-lease-dialog/end-lease-dialog.component';
 
 @Component({
   selector: 'app-tenant-detail-page',
   standalone: true,
-  imports: [WhatsappDialogComponent, EditTenantDialogComponent],
+  imports: [
+    WhatsappDialogComponent,
+    EditTenantDialogComponent,
+    EndLeaseDialogComponent,
+  ],
   templateUrl: './tenant-detail-page.component.html',
 })
 export class TenantDetailPageComponent {
@@ -86,6 +96,24 @@ export class TenantDetailPageComponent {
     () => this.docs().filter((d) => d.doc?.received).length,
   );
 
+  private rent_service = inject(RentService);
+  endOpen = signal(false);
+  checking = signal(false);
+
+  pendingDues = computed<PendingDue[]>(() =>
+    this.rent_service
+      .views()
+      .filter((v) => v.due.tenantId === this.id() && v.balance > 0)
+      .sort((a, b) => a.due.month.localeCompare(b.due.month))
+      .map((v) => ({
+        id: v.due.id,
+        month: monthLabel(v.due.month),
+        kind: v.due.kind,
+        dueDate: v.due.dueDate,
+        balance: v.balance,
+      })),
+  );
+
   async ngOnInit() {
     if (!this.tenants_service.tenants().length)
       await this.tenants_service.load();
@@ -124,16 +152,36 @@ export class TenantDetailPageComponent {
   }
 
   async endLease() {
+    this.endOpen.set(true);
+    this.checking.set(true);
+    try {
+      await this.rent_service.load(); // fresh dues, not whatever was cached
+    } catch {
+      this.endOpen.set(false);
+      this.notify.error('Could not check the rent dues.');
+    } finally {
+      this.checking.set(false);
+    }
+  }
+
+  async confirmEnd() {
     const t = this.tenant();
-    if (!t || !confirm(`End the lease of ${t.name}? The unit becomes vacant.`))
-      return;
+    if (!t || this.pendingDues().length) return;
+    this.busy.set(true);
     try {
       await this.tenants_service.endLease(t.id);
       await this.tenants_service.load();
+      this.endOpen.set(false);
       this.notify.success('Lease ended');
     } catch (e: any) {
       this.notify.error(e.error?.detail ?? 'Could not end the lease.');
+    } finally {
+      this.busy.set(false);
     }
+  }
+
+  goToRent() {
+    this.router.navigate(['/rent-collection']); // change to your actual route path
   }
 
   initials(name: string) {

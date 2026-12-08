@@ -10,7 +10,7 @@ import { NotificationService } from './notification.service';
 })
 export class OwnerService {
   private _owners = signal<Owner[]>([]);
-  owners: any = this._owners;
+  readonly owners = this._owners.asReadonly();
   notify = inject(NotificationService);
 
   constructor(private http: HttpClient) {}
@@ -34,8 +34,6 @@ export class OwnerService {
     );
 
     this._owners.set(owners);
-
-    this.owners = this._owners();
 
     return owners;
   }

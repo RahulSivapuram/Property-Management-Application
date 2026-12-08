@@ -70,9 +70,8 @@ export class OwnersComponent {
   });
 
   async ngOnInit() {
-    this.owners.set(await this.service.getOwners());
-
-    console.log('Owners :', this.owners());
+    await this.service.getOwners();
+    console.log('Owners:', this.owners());
   }
 
   getInitials(name: string): string {

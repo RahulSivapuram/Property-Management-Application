@@ -115,6 +115,7 @@ export class RentCollectionPageComponent {
     { label: '', align: 'text-right' },
   ];
 
+  recordingPayment = signal(false);
   tab = signal<Tab>('dues');
   month = signal(currentMonth());
   statusFilter = signal<StatusFilter>('all');
@@ -293,8 +294,11 @@ export class RentCollectionPageComponent {
   }
 
   async onPay(input: PaymentInput) {
+    if (this.recordingPayment()) return;
     const target = this.payTarget();
     if (!target) return;
+
+    this.recordingPayment.set(true);
     try {
       const payment = await this.rent_service.recordPayment(
         target.due.id,

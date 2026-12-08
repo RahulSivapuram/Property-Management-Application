@@ -285,3 +285,16 @@
     (cancel)="editing.set(false)"
   />
 }
+
+@if (endOpen() && tenant(); as t) {
+  <app-end-lease-dialog
+    [name]="t.name"
+    [unit]="t.unitNumber + ' · ' + t.buildingName"
+    [dues]="pendingDues()"
+    [checking]="checking()"
+    [busy]="busy()"
+    (confirm)="confirmEnd()"
+    (collect)="goToRent()"
+    (cancel)="endOpen.set(false)"
+  />
+}

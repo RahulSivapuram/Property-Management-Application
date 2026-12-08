@@ -79,11 +79,30 @@ export interface PaymentResult {
       </form>
 
       <div footer [class]="ui.footer">
-        <button type="button" [class]="ui.btn" (click)="cancel.emit()">
+        <button
+          type="button"
+          [class]="ui.btn"
+          [disabled]="saving()"
+          (click)="cancel.emit()"
+        >
           Cancel
         </button>
-        <button type="submit" form="paymentForm" [class]="ui.btnPrimary">
-          <app-icon name="Check" [size]="14" /> Record and make receipt
+
+        <button
+          type="submit"
+          form="paymentForm"
+          [class]="ui.btnPrimary"
+          [disabled]="saving()"
+        >
+          @if (saving()) {
+            <span class="flex items-center gap-2">
+              <span class="animate-spin">⏳</span>
+              Recording...
+            </span>
+          } @else {
+            <app-icon name="Check" [size]="14" />
+            Record and make receipt
+          }
         </button>
       </div>
     </app-modal>
@@ -96,6 +115,7 @@ export class RecordPaymentDialogComponent implements OnInit {
   view = input.required<DueView>();
   save = output<any>();
   cancel = output<void>();
+  saving = input(false);
 
   form: any = new FormGroup({
     amount: new FormControl<number | null>(null, [
@@ -132,9 +152,14 @@ export class RecordPaymentDialogComponent implements OnInit {
   }
 
   submit() {
+    if (this.saving()) return;
+
     this.form.markAllAsTouched();
+
     if (this.form.invalid || this.problem()) return;
+
     const v: any = this.form.getRawValue();
+
     this.save.emit({
       amount: v.amount ?? 0,
       paidOn: v.paidOn,

@@ -377,6 +377,7 @@
       <app-record-payment-dialog
         [view]="target"
         (save)="onPay($event)"
+        [saving]="recordingPayment()"
         (cancel)="dialog.set(null)"
       />
     }

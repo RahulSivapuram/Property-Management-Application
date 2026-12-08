@@ -65,10 +65,12 @@ import { OwnerService } from '../../services/owner.service';
                 </svg>
               </span>
               <div class="min-w-0">
-                <p class="truncate text-sm font-bold">{{ business.name }}</p>
-                <p class="text-[10px] leading-snug text-white/75">
-                  {{ business.address }} · GSTIN {{ business.gstin }}
-                </p>
+                @if (business(); as b) {
+                  <p class="truncate text-sm font-bold">{{ b.name }}</p>
+                  <p class="text-[10px] leading-snug text-white/75">
+                    {{ b.address }} · GSTIN {{ b.gstin }}
+                  </p>
+                }
               </div>
             </header>
 
@@ -136,8 +138,8 @@ import { OwnerService } from '../../services/owner.service';
               </div>
 
               <p class="mt-5 text-center text-[10px] text-gray-400">
-                A computer-made receipt from {{ business.product }}; no
-                signature needed.
+                A computer-made receipt from Sunrise Properties; no signature
+                needed.
               </p>
             </section>
           </article>
@@ -160,7 +162,7 @@ export class ReceiptPageComponent {
   private router = inject(Router);
   private owner_service = inject(OwnerService);
 
-  readonly business = this.owner_service.owners[0];
+  readonly business = computed(() => this.owner_service.owners()[0] ?? null);
   readonly formatInr = formatInr;
   readonly monthLabel = monthLabel;
 
@@ -191,9 +193,14 @@ export class ReceiptPageComponent {
     ];
   });
 
-  ngOnInit() {
-    this.rent_service.load();
-    this.rent_service.loadReceipt(this.id()).catch(() => {});
+  async ngOnInit() {
+    await Promise.all([
+      this.owner_service.getOwners(),
+      this.rent_service.load(),
+      this.rent_service.loadReceipt(this.id()),
+    ]);
+    console.log('Business:', this.business());
+    console.log('Receipt:', this.receipt());
   }
 
   back() {

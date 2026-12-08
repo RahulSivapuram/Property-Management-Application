@@ -1,12 +1,7 @@
 export const DUE_KINDS = ['Rent', 'Electricity', 'Water', 'Other'] as const;
 export type DueKind = (typeof DUE_KINDS)[number];
 
-export const PAYMENT_MODES = [
-  'Cash',
-  'UPI',
-  'Bank transfer',
-  'Cheque',
-] as const;
+export const PAYMENT_MODES = ['Cash', 'UPI', 'Bank transfer'] as const;
 export type PaymentMode = (typeof PAYMENT_MODES)[number];
 
 export interface Due {
