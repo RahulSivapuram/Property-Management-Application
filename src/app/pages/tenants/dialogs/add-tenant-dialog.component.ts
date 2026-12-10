@@ -39,6 +39,7 @@ interface Form {
   depositReceived: string;
   depositMode: DepositMode;
   depositDate: string;
+  parkingCharge: string;
 }
 
 type TextField = {
@@ -112,7 +113,11 @@ export class AddTenantDialogComponent {
 
   total = computed(() => {
     const f = this.form();
-    return (num(f.monthlyRent) || 0) + (num(f.maintenance) || 0);
+    return (
+      (num(f.monthlyRent) || 0) +
+      (num(f.maintenance) || 0) +
+      (num(f.parkingCharge) || 0)
+    );
   });
   docsReceived = computed(
     () => this.checklist.filter((d) => this.docs()[d.key]?.received).length,
@@ -136,7 +141,10 @@ export class AddTenantDialogComponent {
         monthlyRent: String(o.unit.monthlyRent),
         maintenance: String(o.unit.maintenance),
         securityDeposit: String(o.unit.securityDeposit),
+        parkingCharge: String(o.unit.parkingFees ?? 0),
       }));
+
+      console.log('pickUnit :', this.form());
     }
   }
 
@@ -296,6 +304,7 @@ export class AddTenantDialogComponent {
       depositReceived: '0',
       depositMode: 'Bank transfer',
       depositDate: start,
+      parkingCharge: '0',
     };
   }
 
@@ -316,6 +325,8 @@ export class AddTenantDialogComponent {
       e[1]['leaseEnd'] = 'The lease must end after it starts.';
 
     const rent = num(f.monthlyRent);
+    if (f.parkingCharge.trim() && !(num(f.parkingCharge) >= 0))
+      e[3]['parkingCharge'] = 'Enter 0 or more.';
     if (!f.monthlyRent.trim() || !(rent > 0))
       e[3]['monthlyRent'] = 'Enter the monthly rent.';
     const maint = num(f.maintenance);
@@ -364,6 +375,7 @@ export class AddTenantDialogComponent {
       depositReceived: received,
       depositMode: received > 0 ? f.depositMode : undefined,
       depositDate: received > 0 ? f.depositDate : undefined,
+      parkingCharge: num(f.parkingCharge) || 0,
       documents: DOCUMENT_CHECKLIST.map((d) => ({
         key: d.key,
         received: !!docs[d.key]?.received,

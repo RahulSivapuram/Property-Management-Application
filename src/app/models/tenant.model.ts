@@ -43,6 +43,7 @@ export interface Tenant {
   maintenance: number;
   rentDueDay: number;
   annualHikePct: number;
+  parkingCharge: number;
 
   securityDeposit: number;
   depositReceived: number;
@@ -69,9 +70,9 @@ export type TenantInput = Omit<
 >;
 
 export function tenantMonthlyTotal(
-  t: Pick<Tenant, 'monthlyRent' | 'maintenance'>,
+  t: Pick<Tenant, 'monthlyRent' | 'maintenance' | 'parkingCharge'>,
 ): number {
-  return t.monthlyRent + t.maintenance;
+  return t.monthlyRent + t.maintenance + (t.parkingCharge ?? 0);
 }
 
 export function initials(name: string): string {

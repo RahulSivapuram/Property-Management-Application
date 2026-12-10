@@ -1,20 +1,28 @@
-import { Component, input, output } from '@angular/core';
-import { formatDate } from '../../shared/dates';
+import { Component, input, output, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { formatInr } from '../../shared/inr.pipe';
+import { formatDate } from '../../shared/dates';
 import { UI } from '../../shared/ui';
 
 export interface PendingDue {
   id: number;
-  /** e.g. "October 2026" */
   month: string;
   kind: string;
   dueDate: string;
   balance: number;
 }
 
+export interface TenantExpenseInput {
+  category: string;
+  description: string;
+  amount: number;
+  receipt: File | null;
+}
+
 @Component({
   selector: 'app-end-lease-dialog',
   standalone: true,
+  imports: [ReactiveFormsModule],
   host: { '(document:keydown.escape)': 'cancel.emit()' },
   template: `
     <div
@@ -33,6 +41,7 @@ export interface PendingDue {
             </h2>
             <p class="mt-0.5 text-[11px] text-gray-500">{{ unit() }}</p>
           </div>
+
           <button
             type="button"
             aria-label="Close"
@@ -44,129 +53,377 @@ export interface PendingDue {
         </div>
 
         <div class="flex-1 overflow-y-auto px-5 py-5">
-          @if (checking()) {
-            <p class="py-8 text-center text-xs text-gray-400">
-              Checking rent dues...
-            </p>
-          } @else if (!dues().length) {
-            @if (raisedCount() > 0) {
-              <div
-                class="rounded-lg bg-emerald-50 px-3 py-3 text-xs text-emerald-700"
-              >
-                <p class="font-semibold">All raised rent is paid.</p>
-                <p class="mt-0.5 text-[11px]">
-                  No pending rent dues. Ending the lease makes the unit vacant.
+          @if (addingExpense()) {
+            <!-- ADD EXPENSE FORM -->
+            <form [formGroup]="expenseForm" (ngSubmit)="saveExpense()">
+              <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-900">
+                  Add tenant expense
+                </h3>
+                <p class="mt-1 text-[11px] text-gray-500">
+                  Record any damage, cleaning or other charges payable by the
+                  tenant.
                 </p>
               </div>
+
+              <!-- Category -->
+              <div class="mb-3">
+                <label class="mb-1 block text-xs font-semibold text-gray-700">
+                  Expense category *
+                </label>
+
+                <input
+                  type="text"
+                  formControlName="category"
+                  placeholder="e.g. Repair, Cleaning, Painting..."
+                  maxlength="80"
+                  class="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs outline-none focus:border-gray-400"
+                />
+
+                @if (
+                  expenseForm.controls.category.touched &&
+                  expenseForm.controls.category.invalid
+                ) {
+                  <p class="mt-1 text-[10px] text-red-500">
+                    Please enter an expense category.
+                  </p>
+                }
+              </div>
+
+              <!-- Description -->
+              <div class="mb-3">
+                <label class="mb-1 block text-xs font-semibold text-gray-700">
+                  Description *
+                </label>
+
+                <textarea
+                  formControlName="description"
+                  rows="3"
+                  placeholder="Describe the damage or expense..."
+                  class="w-full resize-none rounded-lg border border-gray-200 px-3 py-2 text-xs outline-none focus:border-gray-400"
+                ></textarea>
+
+                @if (
+                  expenseForm.controls.description.touched &&
+                  expenseForm.controls.description.invalid
+                ) {
+                  <p class="mt-1 text-[10px] text-red-500">
+                    Enter a description (maximum 500 characters).
+                  </p>
+                }
+              </div>
+
+              <!-- Amount -->
+              <div class="mb-3">
+                <label class="mb-1 block text-xs font-semibold text-gray-700">
+                  Expense amount (₹) *
+                </label>
+
+                <input
+                  type="number"
+                  formControlName="amount"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="Enter amount"
+                  class="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs outline-none focus:border-gray-400"
+                />
+
+                @if (
+                  expenseForm.controls.amount.touched &&
+                  expenseForm.controls.amount.invalid
+                ) {
+                  <p class="mt-1 text-[10px] text-red-500">
+                    Enter an amount greater than zero.
+                  </p>
+                }
+              </div>
+
+              <!-- Receipt -->
+              <div class="mb-4">
+                <label class="mb-1 block text-xs font-semibold text-gray-700">
+                  Attach receipt
+                  <span class="font-normal text-gray-400">(Optional)</span>
+                </label>
+
+                <label
+                  class="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-5 text-center hover:bg-gray-100"
+                >
+                  <span class="text-xl text-gray-400">↑</span>
+                  <span class="mt-1 text-xs font-semibold text-gray-700">
+                    Click to upload receipt
+                  </span>
+                  <span class="mt-1 text-[10px] text-gray-400">
+                    PDF, JPG or PNG · Maximum 5 MB
+                  </span>
+
+                  <input
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                    class="hidden"
+                    (change)="onReceiptSelected($event)"
+                  />
+                </label>
+
+                @if (receiptFile) {
+                  <div
+                    class="mt-2 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2"
+                  >
+                    <span class="truncate text-[11px] text-emerald-700">
+                      {{ receiptFile.name }}
+                    </span>
+                    <button
+                      type="button"
+                      class="ml-2 text-xs text-red-500"
+                      (click)="removeReceipt()"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                }
+
+                @if (receiptError) {
+                  <p class="mt-1 text-[10px] text-red-500">
+                    {{ receiptError }}
+                  </p>
+                }
+              </div>
+
+              <div class="flex justify-end gap-2 border-t border-gray-100 pt-3">
+                <button
+                  type="button"
+                  [class]="ui.btn"
+                  (click)="closeExpenseForm()"
+                >
+                  Back
+                </button>
+
+                <button
+                  type="submit"
+                  [class]="ui.btnPrimary"
+                  [disabled]="savingExpense"
+                >
+                  {{ savingExpense ? 'Saving...' : 'Save Expense' }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <!-- EXISTING END LEASE CONTENT -->
+            @if (checking()) {
+              <p class="py-8 text-center text-xs text-gray-400">
+                Checking rent dues...
+              </p>
+            } @else if (!dues().length) {
+              @if (raisedCount() > 0) {
+                <div
+                  class="rounded-lg bg-emerald-50 px-3 py-3 text-xs text-emerald-700"
+                >
+                  <p class="font-semibold">All raised rent is paid.</p>
+                  <p class="mt-0.5 text-[11px]">
+                    No pending rent dues. Ending the lease makes the unit
+                    vacant.
+                  </p>
+                </div>
+              } @else {
+                <div
+                  class="rounded-lg bg-gray-50 px-3 py-3 text-xs text-gray-600"
+                >
+                  <p class="font-semibold text-gray-800">
+                    No rent has been raised for this tenant yet.
+                  </p>
+                  <p class="mt-0.5 text-[11px]">
+                    There are no rent dues to clear. Ending the lease makes the
+                    unit vacant.
+                  </p>
+                </div>
+              }
+
+              @if (depositPending() > 0) {
+                <p
+                  class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-700"
+                >
+                  {{ formatInr(depositPending()) }} of the security deposit was
+                  never collected.
+                </p>
+              }
             } @else {
               <div
-                class="rounded-lg bg-gray-50 px-3 py-3 text-xs text-gray-600"
+                class="mb-3 rounded-lg bg-red-50 px-3 py-2 text-[11px] font-medium text-red-700"
+                role="alert"
               >
-                <p class="font-semibold text-gray-800">
-                  No rent has been raised for this tenant yet.
-                </p>
-                <p class="mt-0.5 text-[11px]">
-                  There are no rent dues to clear. Ending the lease makes the
-                  unit vacant.
-                </p>
+                Rent is still pending. Clear all dues before ending this lease.
               </div>
-            }
-            @if (depositPending() > 0) {
-              <p
-                class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-700"
+
+              <ul
+                class="divide-y divide-gray-100 rounded-lg border border-gray-100 text-xs"
               >
-                {{ formatInr(depositPending()) }} of the security deposit was
-                never collected.
+                @for (d of dues(); track d.id) {
+                  <li class="flex items-center justify-between gap-3 px-3 py-2">
+                    <span>
+                      <span class="block font-semibold text-gray-900">
+                        {{ d.month }}
+                        <span class="font-normal text-gray-400">
+                          · {{ d.kind }}
+                        </span>
+                      </span>
+                      <span class="block text-[10px] text-gray-400">
+                        Due {{ formatDate(d.dueDate) }}
+                      </span>
+                    </span>
+                    <span class="font-bold tabular-nums text-red-600">
+                      {{ formatInr(d.balance) }}
+                    </span>
+                  </li>
+                }
+              </ul>
+
+              <p
+                class="mt-3 flex justify-between text-xs font-bold text-gray-900"
+              >
+                <span>Total pending</span>
+                <span class="tabular-nums text-red-600">
+                  {{ formatInr(total()) }}
+                </span>
               </p>
             }
-          } @else {
-            <div
-              class="mb-3 rounded-lg bg-red-50 px-3 py-2 text-[11px] font-medium text-red-700"
-              role="alert"
-            >
-              Rent is still pending. Clear all dues before ending this lease.
-            </div>
-            <ul
-              class="divide-y divide-gray-100 rounded-lg border border-gray-100 text-xs"
-            >
-              @for (d of dues(); track d.id) {
-                <li class="flex items-center justify-between gap-3 px-3 py-2">
-                  <span>
-                    <span class="block font-semibold text-gray-900"
-                      >{{ d.month }}
-                      <span class="font-normal text-gray-400"
-                        >· {{ d.kind }}</span
-                      ></span
-                    >
-                    <span class="block text-[10px] text-gray-400"
-                      >Due {{ formatDate(d.dueDate) }}</span
-                    >
-                  </span>
-                  <span class="font-bold tabular-nums text-red-600">{{
-                    formatInr(d.balance)
-                  }}</span>
-                </li>
-              }
-            </ul>
-            <p
-              class="mt-3 flex justify-between text-xs font-bold text-gray-900"
-            >
-              <span>Total pending</span
-              ><span class="tabular-nums text-red-600">{{
-                formatInr(total())
-              }}</span>
-            </p>
           }
         </div>
 
-        <div
-          class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3"
-        >
-          <button type="button" [class]="ui.btn" (click)="cancel.emit()">
-            Cancel
-          </button>
-          @if (!checking() && dues().length) {
+        @if (!addingExpense()) {
+          <div
+            class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3"
+          >
             <button
               type="button"
               [class]="ui.btnPrimary"
-              (click)="collect.emit()"
+              [disabled]="checking()"
+              (click)="openExpenseForm()"
             >
-              Go to rent collection
+              Add Expense
             </button>
-          } @else {
-            <button
-              type="button"
-              [class]="ui.btnPrimary"
-              [disabled]="checking() || busy()"
-              (click)="confirm.emit()"
-            >
-              End lease
+
+            <button type="button" [class]="ui.btn" (click)="cancel.emit()">
+              Cancel
             </button>
-          }
-        </div>
+
+            @if (!checking() && dues().length) {
+              <button
+                type="button"
+                [class]="ui.btnPrimary"
+                (click)="collect.emit()"
+              >
+                Go to rent collection
+              </button>
+            } @else {
+              <button
+                type="button"
+                [class]="ui.btnPrimary"
+                [disabled]="checking() || busy()"
+                (click)="confirm.emit()"
+              >
+                End lease
+              </button>
+            }
+          </div>
+        }
       </div>
     </div>
   `,
 })
 export class EndLeaseDialogComponent {
+  private fb = inject(FormBuilder);
+
   name = input.required<string>();
   unit = input.required<string>();
-  /** Unpaid dues of this tenant. Empty = nothing owed. */
   dues = input.required<PendingDue[]>();
-  /** How many rent dues were ever raised for this tenant, paid or not */
   raisedCount = input(0);
-  /** Security deposit still to be collected */
   depositPending = input(0);
-  /** True while the dues are being fetched */
   checking = input(false);
   busy = input(false);
+
   confirm = output<void>();
-  /** "Go to rent collection" */
   collect = output<void>();
   cancel = output<void>();
+
+  addExpense = output<TenantExpenseInput>();
 
   readonly ui = UI;
   readonly formatInr = formatInr;
   readonly formatDate = formatDate;
+
+  addingExpense = signal(false);
+  savingExpense = false;
+
+  receiptFile: File | null = null;
+  receiptError = '';
+
+  expenseForm = this.fb.nonNullable.group({
+    category: ['', [Validators.required, Validators.maxLength(80)]],
+    description: ['', [Validators.required, Validators.maxLength(500)]],
+    amount: [0, [Validators.required, Validators.min(0.01)]],
+  });
+
   total = () => this.dues().reduce((s, d) => s + d.balance, 0);
+
+  openExpenseForm() {
+    this.addingExpense.set(true);
+  }
+
+  closeExpenseForm() {
+    this.addingExpense.set(false);
+    this.expenseForm.reset({
+      category: '',
+      description: '',
+      amount: 0,
+    });
+    this.removeReceipt();
+  }
+
+  onReceiptSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    this.receiptError = '';
+
+    if (!file) return;
+
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+
+    if (!allowedTypes.includes(file.type)) {
+      this.receiptError = 'Only PDF, JPG and PNG files are allowed.';
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.receiptError = 'Receipt size must not exceed 5 MB.';
+      input.value = '';
+      return;
+    }
+
+    this.receiptFile = file;
+  }
+
+  removeReceipt() {
+    this.receiptFile = null;
+    this.receiptError = '';
+  }
+
+  saveExpense() {
+    this.expenseForm.markAllAsTouched();
+
+    if (this.expenseForm.invalid || this.receiptError || this.savingExpense) {
+      return;
+    }
+
+    const value = this.expenseForm.getRawValue();
+
+    this.addExpense.emit({
+      category: value.category,
+      description: value.description.trim(),
+      amount: Number(value.amount),
+      receipt: this.receiptFile,
+    });
+
+    this.closeExpenseForm();
+  }
 }

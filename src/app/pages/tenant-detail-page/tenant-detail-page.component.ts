@@ -23,6 +23,7 @@ import {
 import {
   PendingDue,
   EndLeaseDialogComponent,
+  TenantExpenseInput,
 } from '../end-lease-dialog/end-lease-dialog.component';
 
 @Component({
@@ -264,5 +265,9 @@ export class TenantDetailPageComponent {
     } finally {
       this.updatingTenant.set(false);
     }
+  }
+
+  onAddTenantExpense(expense: TenantExpenseInput) {
+    console.log('Tenant expense:', expense);
   }
 }

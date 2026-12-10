@@ -68,6 +68,7 @@ export class EditTenantDialogComponent implements OnInit {
         { k: 'maintenance', l: 'Maintenance (₹ per month)', t: 'number' },
         { k: 'rentDueDay', l: 'Rent due on day (1 to 28)', t: 'number' },
         { k: 'annualHikePct', l: 'Yearly increase (%)', t: 'number' },
+        { k: 'parkingCharge', l: 'Parking fees (₹ per month)', t: 'number' },
       ],
     },
     {
@@ -102,6 +103,7 @@ export class EditTenantDialogComponent implements OnInit {
       depositReceived: s(t.depositReceived),
       depositMode: s(t.depositMode) || DEPOSIT_MODES[0],
       depositDate: s(t.depositDate),
+      parkingCharge: s(t.parkingCharge),
     });
   }
 
@@ -118,6 +120,9 @@ export class EditTenantDialogComponent implements OnInit {
     if (!f['name']?.trim()) e['name'] = "Enter the tenant's name.";
     if (!tenDigitMobile(f['mobile'] ?? ''))
       e['mobile'] = 'Enter a valid 10-digit mobile number.';
+
+    if (f['parkingCharge']?.trim() && !(num(f['parkingCharge']) >= 0))
+      e['parkingCharge'] = 'Enter 0 or more.';
 
     if (!f['leaseStart']) e['leaseStart'] = 'Pick the lease start date.';
     if (!f['leaseEnd']) e['leaseEnd'] = 'Pick the lease end date.';
@@ -178,6 +183,7 @@ export class EditTenantDialogComponent implements OnInit {
       depositReceived: received,
       depositMode: received > 0 ? f['depositMode'] : null,
       depositDate: received > 0 ? f['depositDate'] : null,
+      parkingCharge: num(f['parkingCharge']) || 0,
     });
   }
 }

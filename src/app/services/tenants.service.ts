@@ -30,6 +30,7 @@ const toTenant = (t: any): Tenant => ({
   pendingAmount: t.pending_amount,
   createdAt: t.created_at,
   endedOn: t.ended_on ?? undefined,
+  parkingCharge: Number(t.parking_charge ?? 0),
 });
 
 @Injectable({ providedIn: 'root' })

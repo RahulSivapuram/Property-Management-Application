@@ -328,6 +328,23 @@
                 <p [class]="errCls">{{ m }}</p>
               }
             </div>
+
+            <div>
+              <label for="r-maint" [class]="lbl"
+                >Parking fees (₹ per month)</label
+              >
+              <input
+                id="r-maint"
+                type="number"
+                min="0"
+                [class]="fld"
+                [value]="form().parkingCharge"
+                (input)="onText('parkingCharge', $event)"
+              />
+              @if (showErrors() && errs()["parkingCharge"]; as m) {
+                <p [class]="errCls">{{ m }}</p>
+              }
+            </div>
             <div>
               <label for="r-day" [class]="lbl">Rent due on day (1 to 28)</label>
               <input
