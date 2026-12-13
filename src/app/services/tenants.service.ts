@@ -86,10 +86,10 @@ export class TenantsService {
     await this.refresh();
   }
 
-  async endLease(id: number) {
-    await firstValueFrom(this.http.post(`${this.base}${id}/end_lease`, {}));
-    await this.refresh();
-  }
+  // async endLease(id: number) {
+  //   await firstValueFrom(this.http.post(`${this.base}${id}/end_lease`, {}));
+  //   await this.refresh();
+  // }
 
   async getTenant(id: number) {
     const r = await firstValueFrom(
@@ -175,5 +175,45 @@ export class TenantsService {
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+
+  async endLease(id: number) {
+    const res = await firstValueFrom(
+      this.http.post<{ refund: number }>(`${this.base}${id}/end_lease`, {}),
+    );
+    await this.refresh();
+    return res;
+  }
+
+  getSettlement(id: number) {
+    return firstValueFrom(this.http.get<any>(`${this.base}${id}/settlement`));
+  }
+
+  addTenantExpense(
+    id: number,
+    e: {
+      category: string;
+      description: string;
+      amount: number;
+      receipt: File | null;
+    },
+  ) {
+    const fd = new FormData();
+    fd.append('category', e.category);
+    fd.append('description', e.description);
+    fd.append('amount', String(e.amount));
+    if (e.receipt) fd.append('file', e.receipt);
+    return firstValueFrom(
+      this.http.post(`${this.base}${id}/tenantexpenses`, fd),
+    );
+  }
+
+  payExtra(
+    id: number,
+    p: { amount: number; mode: string; reference: string | null },
+  ) {
+    return firstValueFrom(
+      this.http.post(`${this.base}${id}/tenant_expense_payments`, p),
+    );
   }
 }

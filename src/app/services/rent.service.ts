@@ -3,7 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { TenantsService } from './tenants.service';
 import { environment } from '../../environment';
-import { DueView, PaymentView, ReceiptView } from '../models/rent.model';
+import {
+  DueView,
+  PaymentInput,
+  PaymentView,
+  ReceiptView,
+} from '../models/rent.model';
 
 const toView = (d: any): DueView =>
   ({
@@ -16,6 +21,10 @@ const toView = (d: any): DueView =>
       kind: d.kind,
       dueDate: d.due_date,
       amount: d.amount,
+      rentAmount: d.rent_amount ?? 0,
+      maintenanceAmount: d.maintenance_amount ?? 0,
+      parkingAmount: d.parking_amount ?? 0,
+      depositPending: d.deposit_pending ?? 0,
       lastReminderAt: d.last_reminder_at ?? undefined,
       raisedAt: d.raised_at,
     },
@@ -56,7 +65,6 @@ const toReceipt = (r: any): ReceiptView =>
 @Injectable({ providedIn: 'root' })
 export class RentService {
   private http = inject(HttpClient);
-  private tenants_service = inject(TenantsService);
   private base = environment.webserviceurl + 'rentCollection/';
 
   readonly views = signal<DueView[]>([]);
@@ -74,54 +82,52 @@ export class RentService {
     this.payments.set(p);
   }
 
-  raisePreview(month: string, buildingId: number | null) {
-    const have = new Set(
-      this.views()
-        .filter((v) => v.due.month === month && v.due.kind === 'Rent')
-        .map((v) => v.due.tenantId),
+  async recordPayment(dueId: number, input: PaymentInput, receipt?: File) {
+    const formData = new FormData();
+
+    formData.append('amount', String(input.amount));
+    formData.append('paid_on', input.paidOn);
+    formData.append('mode', input.mode);
+
+    if (input.reference) {
+      formData.append('reference', input.reference);
+    }
+
+    if (input.note) {
+      formData.append('note', input.note);
+    }
+
+    if (receipt) {
+      formData.append('receipt', receipt);
+    }
+
+    return firstValueFrom(
+      this.http.post<{
+        id: number;
+        receipt_no: string;
+        receipt_file_name?: string;
+        has_receipt: boolean;
+      }>(`${this.base}dues/${dueId}/payments`, formData),
     );
-    const active = this.tenants_service
-      .tenants()
-      .filter(
-        (t) =>
-          t.status === 'active' && (!buildingId || t.buildingId === buildingId),
-      );
-    const toRaise = active.filter((t) => !have.has(t.id));
-    return {
-      toRaise,
-      skipped: active.length - toRaise.length,
-      total: toRaise.reduce((s, t) => s + t.monthlyRent + t.maintenance, 0),
-    };
   }
 
-  async raiseRent(
-    month: string,
-    buildingId: number | null,
-  ): Promise<{ created: number }> {
-    const res = await firstValueFrom(
-      this.http.post<{ created: number }>(this.base + 'raise', {
-        month,
-        building_id: buildingId,
+  async openPaymentReceipt(rentdueid: number) {
+    // console.log(this.payments(), 'openPaymentReceipt');
+
+    let paymentId: any = this.payments().filter(
+      (e: any) => e.due_id == rentdueid,
+    )[0].id;
+
+    const blob = await firstValueFrom(
+      this.http.get(`${this.base}payments/${paymentId}/receipt`, {
+        responseType: 'blob',
       }),
     );
-    await this.load();
-    return res;
-  }
 
-  async recordPayment(dueId: number, i: any) {
-    const res = await firstValueFrom(
-      this.http.post<{ id: number; receipt_no: string }>(
-        `${this.base}dues/${dueId}/payments`,
-        {
-          amount: i.amount,
-          paid_on: i.paidOn,
-          mode: i.mode,
-          reference: i.reference ?? null,
-        },
-      ),
-    );
-    await this.load();
-    return { id: res.id, receiptNo: res.receipt_no };
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 
   async markReminded(dueId: number) {

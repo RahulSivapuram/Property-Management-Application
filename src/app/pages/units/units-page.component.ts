@@ -68,11 +68,13 @@ export class UnitsPageComponent {
       ? (this.building_service.buildings().find((b) => b.id === id) ?? null)
       : null;
   });
+
   private scoped = computed(() => {
     const id = this.workspace.buildingFilter();
     const units = this.units_service.units();
     return id ? units.filter((u) => u.buildingId === id) : units;
   });
+
   counts = computed(() => {
     const list = this.scoped();
     return {
@@ -105,16 +107,29 @@ export class UnitsPageComponent {
       );
   });
 
+  // levels = computed(() => {
+  //   const id = this.workspace.buildingFilter();
+  //   const set = new Set(id ? this.units_service.levelsOf(id) : []);
+  //   set.add(0);
+  //   return [...set].sort((a, b) => a - b);
+  // });
+
   levels = computed(() => {
     const id = this.workspace.buildingFilter();
-    const set = new Set(id ? this.units_service.levelsOf(id) : []);
-    set.add(0);
-    return [...set].sort((a, b) => a - b);
+
+    if (!id) return [];
+
+    const floors = this.building_service.floors()[id] ?? [];
+
+    return floors.map((f) => f.level).sort((a, b) => a - b);
   });
+
   taken = computed(() => {
     const id = this.workspace.buildingFilter();
     return id ? this.units_service.unitNumbersOf(id) : [];
   });
+
+  savingUnit = signal(false);
 
   ngOnInit() {
     if (!this.building_service.buildings().length)
@@ -135,6 +150,8 @@ export class UnitsPageComponent {
   }
 
   private async run(fn: () => Promise<unknown>) {
+    this.savingUnit.set(true);
+
     try {
       await fn();
       await Promise.all([
@@ -146,6 +163,8 @@ export class UnitsPageComponent {
       alert(
         e.error?.detail?.[0]?.msg ?? e.error?.detail ?? 'Could not save units',
       );
+    } finally {
+      this.savingUnit.set(false);
     }
   }
 
@@ -167,5 +186,18 @@ export class UnitsPageComponent {
       .filter(Boolean)
       .join(' ')
       .toLowerCase();
+  }
+
+  async openDialog(type: 'unit' | 'bulk') {
+    const id = this.workspace.buildingFilter();
+
+    if (!id) return;
+
+    try {
+      await this.building_service.getFloors(id);
+      this.dialog.set(type);
+    } catch (error) {
+      alert('Could not load building floors');
+    }
   }
 }

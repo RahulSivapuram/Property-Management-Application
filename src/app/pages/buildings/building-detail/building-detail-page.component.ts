@@ -232,6 +232,8 @@ export class BuildingDetailPageComponent {
     this.addingUnit.set(true);
 
     try {
+      console.log('Adding Unit: ', input);
+
       await this.units_service.addUnit(this.id(), input);
 
       this.dialog.set(null);

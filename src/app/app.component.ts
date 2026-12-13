@@ -38,7 +38,7 @@ export class AppComponent {
   building_service = inject(BuildingsService);
   workspace = inject(WorkspaceService);
 
-  buildings: any = [];
+  buildings = this.building_service.buildings;
   isDropdownOpen = signal(false);
   selectedOption = signal('');
 
@@ -50,7 +50,7 @@ export class AppComponent {
     });
 
     effect(() => {
-      if (!this.authService.isLoggedIn()) this.buildings = [];
+      if (!this.authService.isLoggedIn()) this.buildings.set([]);
     });
   }
 
@@ -71,7 +71,7 @@ export class AppComponent {
 
   async pageLoad() {
     await this.building_service.getBuildings();
-    this.buildings = this.building_service.buildings();
+
     this.selectedOption.set(`All buildings (${this.buildings.length})`);
     console.log('App_ts: ', this.buildings);
   }

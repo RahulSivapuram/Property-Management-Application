@@ -13,6 +13,11 @@ export interface Due {
   kind: DueKind;
   dueDate: string;
   amount: number;
+  rentAmount: number;
+  maintenanceAmount: number;
+  parkingAmount: number;
+
+  depositPending: number;
   raisedAt: string;
   lastReminderAt?: string;
 }
@@ -31,6 +36,8 @@ export interface Payment {
   note?: string;
   createdAt: string;
   receiptSentAt?: string;
+  receiptFileName?: string;
+  hasReceipt?: boolean;
 }
 
 export type PaymentInput = Pick<

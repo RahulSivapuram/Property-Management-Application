@@ -216,6 +216,20 @@ export class TenantsPageComponent {
           failed.push(file.name);
         }
       }
+
+      // Upload security deposit receipt
+      if (r.depositReceipt) {
+        try {
+          await this.tenants_service.uploadDocument(
+            res.id,
+            'deposit_receipt',
+            r.depositReceipt,
+          );
+        } catch {
+          failed.push(r.depositReceipt.name);
+        }
+      }
+
       await this.tenants_service.load();
       failed.length
         ? this.notify.error(
@@ -229,6 +243,8 @@ export class TenantsPageComponent {
           'Could not save the tenant.',
       );
       return;
+    } finally {
+      this.addingTenant.set(false);
     }
     this.dialog.set(null);
     this.status.set(r.activate ? 'active' : 'draft');

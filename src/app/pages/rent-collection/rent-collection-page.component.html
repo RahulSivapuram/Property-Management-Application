@@ -9,8 +9,8 @@
       </h2>
       <h1 class="mb-1 text-3xl font-bold text-gray-900">Rent collection</h1>
       <p class="text-xs text-gray-500">
-        Raise the month's rent for every tenant, remind them on WhatsApp, record
-        payments and send receipts.
+        Dues are created automatically each month. Remind tenants on WhatsApp,
+        record payments and send receipts.
       </p>
     </div>
 
@@ -28,13 +28,13 @@
           }
         </select>
       }
-      <button
+      <!-- <button
         type="button"
         [class]="ui.btnPrimary"
         (click)="dialog.set('raise')"
       >
         <app-icon name="Plus" [size]="14" /> Raise rent
-      </button>
+      </button> -->
     </div>
   </div>
 
@@ -227,7 +227,7 @@
         </table>
       } @else {
         <!-- Dues and pending -->
-        <table class="w-full min-w-[980px] text-left text-xs">
+        <table class="w-full min-w-[1500px] text-left text-xs">
           <thead>
             <tr
               class="bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500"
@@ -240,7 +240,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (v of rows(); track v.due.id) {
+            <!-- @for (v of rows(); track v.due.id) {
               <tr class="border-t border-gray-100 hover:bg-gray-50/60">
                 <td class="px-4 py-3">
                   <div class="flex items-center gap-3">
@@ -319,7 +319,165 @@
                   }
                 </td>
               </tr>
+            }  -->
+
+            @for (v of rows(); track v.due.id) {
+              <tr class="border-t border-gray-100 hover:bg-gray-50/60">
+                <!-- Tenant -->
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-3">
+                    <span
+                      [class]="
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold text-white ' +
+                        avatar(v.tenantName)
+                      "
+                    >
+                      {{ initials(v.tenantName) }}
+                    </span>
+                    <div>
+                      <p class="font-semibold text-gray-900">
+                        {{ v.tenantName }}
+                      </p>
+                      <p class="text-[10px] text-gray-400">{{ v.mobile }}</p>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Unit -->
+                <td class="px-4 py-3">
+                  <p class="font-bold text-gray-900">{{ v.unitNumber }}</p>
+                  <p class="text-[10px] text-gray-400">{{ v.buildingName }}</p>
+                </td>
+
+                <!-- Month -->
+                <td class="px-4 py-3 text-gray-700">
+                  {{ monthLabel(v.due.month) }}
+                </td>
+
+                <!-- For -->
+                <td class="px-4 py-3 text-gray-700">{{ v.due.kind }}</td>
+
+                <!-- Due date -->
+                <td class="px-4 py-3 text-gray-700">
+                  {{ formatDate(v.due.dueDate) }}
+                </td>
+
+                <!-- Rent -->
+                <td class="px-4 py-3 text-right tabular-nums text-gray-700">
+                  {{ formatInr(v.due.rentAmount) }}
+                </td>
+
+                <!-- Maintenance -->
+                <td class="px-4 py-3 text-right tabular-nums text-gray-700">
+                  {{ formatInr(v.due.maintenanceAmount) }}
+                </td>
+
+                <!-- Parking -->
+                <td class="px-4 py-3 text-right tabular-nums text-gray-700">
+                  {{ formatInr(v.due.parkingAmount) }}
+                </td>
+
+                <!-- Deposit -->
+                <td class="px-4 py-3 text-right">
+                  @if (v.due.depositPending > 0) {
+                    <span class="font-semibold tabular-nums text-amber-600">
+                      {{ formatInr(v.due.depositPending) }}
+                    </span>
+                    <span class="block text-[10px] text-gray-400">Pending</span>
+                  } @else {
+                    <span
+                      class="whitespace-nowrap font-semibold text-emerald-600"
+                    >
+                      Deposit cleared
+                    </span>
+                  }
+                </td>
+
+                <!-- Total amount -->
+                <td
+                  class="px-4 py-3 text-right font-bold tabular-nums text-gray-900"
+                >
+                  {{ formatInr(v.due.amount) }}
+                </td>
+
+                <!-- Balance -->
+                <td
+                  [class]="
+                    'px-4 py-3 text-right font-bold tabular-nums ' +
+                    (v.balance > 0 ? 'text-red-600' : 'text-emerald-600')
+                  "
+                >
+                  {{ formatInr(v.balance) }}
+                </td>
+
+                <!-- Status -->
+                <td class="px-4 py-3">
+                  <span
+                    [class]="
+                      'inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ' +
+                      status[v.status].cls
+                    "
+                  >
+                    {{ status[v.status].label }}
+                  </span>
+                </td>
+
+                <td class="px-4 py-3">
+                  <button
+                    type="button"
+                    [class]="ui.btn"
+                    (click)="rent_service.openPaymentReceipt(v.due.id)"
+                  >
+                    <app-icon name="FileText" [size]="14" />
+                    View payment proof
+                  </button>
+                </td>
+
+                <!-- Actions -->
+                <td class="px-4 py-3">
+                  @if (v.balance > 0) {
+                    <div class="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        [class]="ui.waIcon"
+                        [title]="
+                          v.due.lastReminderAt
+                            ? 'Reminder sent before. Send again'
+                            : 'Remind ' + v.tenantName
+                        "
+                        (click)="openReminder(v)"
+                      >
+                        <app-icon name="MessageCircle" [size]="14" />
+                      </button>
+
+                      <button
+                        type="button"
+                        [class]="ui.btnSm"
+                        (click)="openPay(v)"
+                      >
+                        Record payment
+                      </button>
+                    </div>
+                  }
+                </td>
+              </tr>
             } @empty {
+              <tr>
+                <td
+                  colspan="13"
+                  class="px-4 py-14 text-center text-sm text-gray-400"
+                >
+                  @if (tab() === "pending") {
+                    Nothing pending. Every due is paid.
+                  } @else if (!query() && statusFilter() === "all") {
+                    No dues for {{ monthLabel(month()) }}
+                  } @else {
+                    No dues match your search or filter.
+                  }
+                </td>
+              </tr>
+            }
+            <!-- @empty {
               <tr>
                 <td
                   colspan="9"
@@ -327,21 +485,15 @@
                 >
                   @if (tab() === "pending") {
                     Nothing pending. Every due is paid.
+
                   } @else if (!query() && statusFilter() === "all") {
-                    No rent raised for {{ monthLabel(month()) }} yet.
-                    <button
-                      type="button"
-                      class="ml-1 font-semibold text-[#a8203d] hover:underline"
-                      (click)="dialog.set('raise')"
-                    >
-                      Raise rent
-                    </button>
+                    No dues for {{ monthLabel(month()) }}
                   } @else {
                     No dues match your search or filter.
                   }
                 </td>
               </tr>
-            }
+            } -->
           </tbody>
         </table>
       }
@@ -363,7 +515,7 @@
 
 <!-- Dialogs -->
 @switch (dialog()) {
-  @case ("raise") {
+  <!-- @case ("raise") {
     <app-raise-rent-dialog
       [months]="months()"
       [initialMonth]="month()"
@@ -371,7 +523,7 @@
       (raise)="onRaise($event)"
       (cancel)="dialog.set(null)"
     />
-  }
+  } -->
   @case ("pay") {
     @if (payTarget(); as target) {
       <app-record-payment-dialog

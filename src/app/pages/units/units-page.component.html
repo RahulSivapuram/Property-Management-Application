@@ -13,13 +13,14 @@
 
     @if (selectedBuilding(); as b) {
       <div class="flex flex-wrap gap-2">
-        <button type="button" [class]="ui.btn" (click)="dialog.set('unit')">
+        <button type="button" [class]="ui.btn" (click)="openDialog('unit')">
           <app-icon name="Plus" [size]="14" /> Add a unit
         </button>
+
         <button
           type="button"
           [class]="ui.btnPrimary"
-          (click)="dialog.set('bulk')"
+          (click)="openDialog('bulk')"
         >
           <app-icon name="Wand2" [size]="14" /> Make units in bulk
         </button>
@@ -152,6 +153,7 @@
     <app-add-unit-dialog
       [levels]="levels()"
       [taken]="taken()"
+      [saving]="savingUnit()"
       (save)="onAddUnit($event)"
       (cancel)="dialog.set(null)"
     />

@@ -103,7 +103,7 @@ import { UI } from '../../../../shared/ui';
           />
         </label>
 
-        <label [class]="ui.label">
+        <!-- <label [class]="ui.label">
           <span>Deposit months <span [class]="ui.req">*</span></span>
           <select formControlName="depositMonths" [class]="ui.input">
             @for (m of depositMonthOptions; track m) {
@@ -112,20 +112,7 @@ import { UI } from '../../../../shared/ui';
               </option>
             }
           </select>
-        </label>
-
-        <label [class]="ui.label">
-          Security deposit
-          <input
-            type="number"
-            formControlName="securityDeposit"
-            readonly
-            [class]="ui.input + ' bg-gray-50'"
-          />
-          <span class="text-[10px] text-gray-400">
-            Monthly rent × deposit months
-          </span>
-        </label>
+        </label> -->
 
         <label [class]="ui.label">
           Furnishing
@@ -153,6 +140,81 @@ import { UI } from '../../../../shared/ui';
             >
               Under maintenance
             </button>
+          </div>
+        </div>
+
+        <!-- Security Deposit - Full Width -->
+        <div class="col-span-2 w-full space-y-3">
+          <label class="block text-sm font-medium">Security Deposit</label>
+
+          <!-- Deposit mode -->
+          <div class="grid grid-cols-2 gap-3 w-full">
+            <button
+              type="button"
+              (click)="depositMode.setValue('months')"
+              [class]="
+                depositMode.value === 'months'
+                  ? 'w-full rounded-lg border border-rose-300 bg-rose-50 text-rose-700 px-4 py-2.5 text-sm font-medium'
+                  : 'w-full rounded-lg border border-gray-200 bg-white text-gray-600 px-4 py-2.5 text-sm font-medium'
+              "
+            >
+              Based on months
+            </button>
+
+            <button
+              type="button"
+              (click)="depositMode.setValue('custom')"
+              [class]="
+                depositMode.value === 'custom'
+                  ? 'w-full rounded-lg border border-rose-300 bg-rose-50 text-rose-700 px-4 py-2.5 text-sm font-medium'
+                  : 'w-full rounded-lg border border-gray-200 bg-white text-gray-600 px-4 py-2.5 text-sm font-medium'
+              "
+            >
+              Custom amount
+            </button>
+          </div>
+
+          @if (depositMode.value === 'months') {
+            <div class="w-full">
+              <label class="block text-sm text-gray-500 mb-1">
+                Deposit months
+              </label>
+
+              <select
+                class="w-full rounded-lg border border-gray-200 px-3 py-2.5"
+                [formControl]="form.controls.depositMonths"
+              >
+                @for (month of depositMonthOptions; track month) {
+                  <option [value]="month">{{ month }} months</option>
+                }
+              </select>
+            </div>
+          } @else {
+            <div class="w-full">
+              <label class="block text-sm text-gray-500 mb-1">
+                Custom deposit amount (₹)
+              </label>
+
+              <input
+                type="number"
+                min="0"
+                placeholder="Enter security deposit"
+                class="w-full rounded-lg border border-gray-200 px-3 py-2.5"
+                [formControl]="form.controls.securityDeposit"
+              />
+            </div>
+          }
+
+          <!-- Deposit summary -->
+          <div
+            class="w-full rounded-lg bg-gray-50 border border-gray-100 px-3 py-2.5"
+          >
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-500">Security deposit</span>
+              <span class="font-semibold text-gray-900">
+                ₹{{ form.controls.securityDeposit.value || 0 }}
+              </span>
+            </div>
           </div>
         </div>
       </form>
@@ -193,6 +255,9 @@ export class AddUnitDialogComponent {
   cancel = output<void>();
 
   saving = input(false);
+  depositMode = new FormControl<'months' | 'custom'>('months', {
+    nonNullable: true,
+  });
 
   form = new FormGroup({
     number: new FormControl('', {
@@ -235,6 +300,27 @@ export class AddUnitDialogComponent {
       nonNullable: true,
     }),
   });
+
+  constructor() {
+    this.form.controls.monthlyRent.valueChanges.subscribe(() =>
+      this.updateSecurityDeposit(),
+    );
+
+    this.form.controls.depositMonths.valueChanges.subscribe(() =>
+      this.updateSecurityDeposit(),
+    );
+
+    this.depositMode.valueChanges.subscribe((mode) => {
+      const deposit = this.form.controls.securityDeposit;
+
+      if (mode === 'custom') {
+        deposit.enable();
+      } else {
+        deposit.disable();
+        this.updateSecurityDeposit();
+      }
+    });
+  }
 
   show(name: 'number' | 'monthlyRent'): boolean {
     const c = this.form.controls[name];

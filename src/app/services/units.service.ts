@@ -33,9 +33,8 @@ const toApi = (floorLevel: number, x: any) => ({
   monthly_rent: x.monthlyRent ?? 0,
   maintenance_charge: x.maintenance ?? 0,
   parking_fees: x.parkingFees ?? 0,
-  deposit_months: x.depositMonths ?? 2,
-  security_deposit:
-    (Number(x.monthlyRent) || 0) * (Number(x.depositMonths) || 0),
+  deposit_months: x.depositMonths ?? 0,
+  security_deposit: Number(x.securityDeposit),
   status: x.status ?? 'vacant',
   furnishing: x.furnishing ?? null,
 });

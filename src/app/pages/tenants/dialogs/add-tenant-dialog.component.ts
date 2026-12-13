@@ -22,6 +22,7 @@ export interface AddTenantResult {
   input: TenantInput;
   activate: boolean;
   files: Record<string, File>;
+  depositReceipt?: File;
 }
 
 interface Form {
@@ -128,6 +129,17 @@ export class AddTenantDialogComponent {
       0,
       (num(f.securityDeposit) || 0) - (num(f.depositReceived) || 0),
     );
+  });
+
+  depositReceiptFile: File | null = null;
+
+  depositFullyReceived = computed(() => {
+    const f = this.form();
+
+    const deposit = num(f.securityDeposit) || 0;
+    const received = num(f.depositReceived) || 0;
+
+    return deposit > 0 && received >= deposit;
   });
 
   // ---------- inputs ----------
@@ -269,6 +281,9 @@ export class AddTenantDialogComponent {
       input: this.toInput(),
       activate,
       files: this.files,
+      depositReceipt: this.depositFullyReceived()
+        ? (this.depositReceiptFile ?? undefined)
+        : undefined,
     });
   }
 
@@ -382,5 +397,29 @@ export class AddTenantDialogComponent {
         fileName: docs[d.key]?.fileName,
       })),
     };
+  }
+  attachDepositReceipt(e: Event) {
+    const el = e.target as HTMLInputElement;
+    const file = el.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+
+    if (!allowedTypes.includes(file.type)) {
+      el.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      el.value = '';
+      return;
+    }
+
+    this.depositReceiptFile = file;
+  }
+
+  removeDepositReceipt() {
+    this.depositReceiptFile = null;
   }
 }

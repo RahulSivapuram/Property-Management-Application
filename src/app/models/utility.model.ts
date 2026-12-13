@@ -41,5 +41,9 @@ export function meterCharge(
   m: Pick<Meter, 'ratePerUnit' | 'fixedCharge'>,
   units: number,
 ): number {
-  return Math.round(units * m.ratePerUnit + m.fixedCharge);
+  if (units === 0) {
+    return m.fixedCharge;
+  }
+
+  return units * m.ratePerUnit;
 }

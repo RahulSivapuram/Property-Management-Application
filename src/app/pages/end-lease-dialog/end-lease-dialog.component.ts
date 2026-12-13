@@ -54,7 +54,7 @@ export interface TenantExpenseInput {
 
         <div class="flex-1 overflow-y-auto px-5 py-5">
           @if (addingExpense()) {
-            <!-- ADD EXPENSE FORM -->
+            <!-- ADD EXPENSE FORM (unchanged) -->
             <form [formGroup]="expenseForm" (ngSubmit)="saveExpense()">
               <div class="mb-4">
                 <h3 class="text-sm font-semibold text-gray-900">
@@ -66,12 +66,10 @@ export interface TenantExpenseInput {
                 </p>
               </div>
 
-              <!-- Category -->
               <div class="mb-3">
                 <label class="mb-1 block text-xs font-semibold text-gray-700">
                   Expense category *
                 </label>
-
                 <input
                   type="text"
                   formControlName="category"
@@ -79,7 +77,6 @@ export interface TenantExpenseInput {
                   maxlength="80"
                   class="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs outline-none focus:border-gray-400"
                 />
-
                 @if (
                   expenseForm.controls.category.touched &&
                   expenseForm.controls.category.invalid
@@ -90,19 +87,16 @@ export interface TenantExpenseInput {
                 }
               </div>
 
-              <!-- Description -->
               <div class="mb-3">
                 <label class="mb-1 block text-xs font-semibold text-gray-700">
                   Description *
                 </label>
-
                 <textarea
                   formControlName="description"
                   rows="3"
                   placeholder="Describe the damage or expense..."
                   class="w-full resize-none rounded-lg border border-gray-200 px-3 py-2 text-xs outline-none focus:border-gray-400"
                 ></textarea>
-
                 @if (
                   expenseForm.controls.description.touched &&
                   expenseForm.controls.description.invalid
@@ -113,12 +107,10 @@ export interface TenantExpenseInput {
                 }
               </div>
 
-              <!-- Amount -->
               <div class="mb-3">
                 <label class="mb-1 block text-xs font-semibold text-gray-700">
                   Expense amount (₹) *
                 </label>
-
                 <input
                   type="number"
                   formControlName="amount"
@@ -127,7 +119,6 @@ export interface TenantExpenseInput {
                   placeholder="Enter amount"
                   class="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs outline-none focus:border-gray-400"
                 />
-
                 @if (
                   expenseForm.controls.amount.touched &&
                   expenseForm.controls.amount.invalid
@@ -138,13 +129,11 @@ export interface TenantExpenseInput {
                 }
               </div>
 
-              <!-- Receipt -->
               <div class="mb-4">
                 <label class="mb-1 block text-xs font-semibold text-gray-700">
                   Attach receipt
                   <span class="font-normal text-gray-400">(Optional)</span>
                 </label>
-
                 <label
                   class="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-5 text-center hover:bg-gray-100"
                 >
@@ -155,7 +144,6 @@ export interface TenantExpenseInput {
                   <span class="mt-1 text-[10px] text-gray-400">
                     PDF, JPG or PNG · Maximum 5 MB
                   </span>
-
                   <input
                     type="file"
                     accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
@@ -163,7 +151,6 @@ export interface TenantExpenseInput {
                     (change)="onReceiptSelected($event)"
                   />
                 </label>
-
                 @if (receiptFile) {
                   <div
                     class="mt-2 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2"
@@ -180,7 +167,6 @@ export interface TenantExpenseInput {
                     </button>
                   </div>
                 }
-
                 @if (receiptError) {
                   <p class="mt-1 text-[10px] text-red-500">
                     {{ receiptError }}
@@ -196,7 +182,6 @@ export interface TenantExpenseInput {
                 >
                   Back
                 </button>
-
                 <button
                   type="submit"
                   [class]="ui.btnPrimary"
@@ -207,7 +192,7 @@ export interface TenantExpenseInput {
               </div>
             </form>
           } @else {
-            <!-- EXISTING END LEASE CONTENT -->
+            <!-- RENT SECTION -->
             @if (checking()) {
               <p class="py-8 text-center text-xs text-gray-400">
                 Checking rent dues...
@@ -218,10 +203,7 @@ export interface TenantExpenseInput {
                   class="rounded-lg bg-emerald-50 px-3 py-3 text-xs text-emerald-700"
                 >
                   <p class="font-semibold">All raised rent is paid.</p>
-                  <p class="mt-0.5 text-[11px]">
-                    No pending rent dues. Ending the lease makes the unit
-                    vacant.
-                  </p>
+                  <p class="mt-0.5 text-[11px]">No pending rent dues.</p>
                 </div>
               } @else {
                 <div
@@ -231,19 +213,9 @@ export interface TenantExpenseInput {
                     No rent has been raised for this tenant yet.
                   </p>
                   <p class="mt-0.5 text-[11px]">
-                    There are no rent dues to clear. Ending the lease makes the
-                    unit vacant.
+                    There are no rent dues to clear.
                   </p>
                 </div>
-              }
-
-              @if (depositPending() > 0) {
-                <p
-                  class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-700"
-                >
-                  {{ formatInr(depositPending()) }} of the security deposit was
-                  never collected.
-                </p>
               }
             } @else {
               <div
@@ -285,6 +257,98 @@ export interface TenantExpenseInput {
                 </span>
               </p>
             }
+
+            <!-- DEPOSIT SETTLEMENT (replaces the old deposit message) -->
+            @if (!checking() && settlement(); as s) {
+              <div class="mt-3 rounded-lg border border-gray-100 p-3 text-xs">
+                <p class="mb-2 font-bold text-gray-900">
+                  Security deposit settlement
+                </p>
+
+                @if (depositPending() > 0) {
+                  <div
+                    class="mb-2 flex items-center justify-between gap-2 rounded bg-amber-50 px-2 py-1.5 text-[11px] text-amber-700"
+                  >
+                    <span>
+                      {{ formatInr(depositPending()) }} of
+                      {{ formatInr(securityDeposit()) }} deposit is not received
+                      yet.
+                    </span>
+                    <button
+                      type="button"
+                      class="font-semibold underline"
+                      (click)="editDeposit.emit()"
+                    >
+                      Update deposit
+                    </button>
+                  </div>
+                }
+
+                <p class="flex justify-between text-gray-700">
+                  <span>Deposit received</span>
+                  <span class="tabular-nums">{{
+                    formatInr(depositReceived())
+                  }}</span>
+                </p>
+                @for (e of s.expenses; track e.id) {
+                  <p class="flex justify-between text-gray-500">
+                    <span class="truncate pr-2">− {{ e.category }}</span>
+                    <span class="tabular-nums">{{ formatInr(e.amount) }}</span>
+                  </p>
+                }
+                <p
+                  class="mt-2 flex justify-between border-t border-gray-100 pt-2 font-bold text-gray-900"
+                >
+                  <span>Refund to tenant</span>
+                  <span class="tabular-nums text-emerald-600">{{
+                    formatInr(s.refund)
+                  }}</span>
+                </p>
+
+                @for (p of s.payments; track p.id) {
+                  <p
+                    class="mt-1 flex justify-between text-[11px] text-emerald-700"
+                  >
+                    <span>Extra paid by tenant ({{ p.mode }})</span>
+                    <span class="tabular-nums">{{ formatInr(p.amount) }}</span>
+                  </p>
+                }
+
+                @if (s.owed > 0) {
+                  <div class="mt-3 rounded bg-red-50 p-2">
+                    <p class="mb-2 text-[11px] font-medium text-red-700">
+                      Expenses exceed the deposit. Tenant must pay
+                      {{ formatInr(s.owed) }} before the lease can end.
+                    </p>
+                    <div class="flex gap-2">
+                      <select
+                        class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-[11px]"
+                        (change)="payMode.set($any($event.target).value)"
+                      >
+                        @for (m of modes; track m) {
+                          <option [value]="m">{{ m }}</option>
+                        }
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="Reference (optional)"
+                        [value]="payRef()"
+                        (input)="payRef.set($any($event.target).value)"
+                        class="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-1.5 text-[11px]"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      [class]="ui.btnPrimary"
+                      class="mt-2 w-full"
+                      (click)="submitExtra()"
+                    >
+                      Record {{ formatInr(s.owed) }} received
+                    </button>
+                  </div>
+                }
+              </div>
+            }
           }
         </div>
 
@@ -317,7 +381,7 @@ export interface TenantExpenseInput {
               <button
                 type="button"
                 [class]="ui.btnPrimary"
-                [disabled]="checking() || busy()"
+                [disabled]="blocked()"
                 (click)="confirm.emit()"
               >
                 End lease
@@ -339,7 +403,7 @@ export class EndLeaseDialogComponent {
   depositPending = input(0);
   checking = input(false);
   busy = input(false);
-
+  securityDeposit = input(0);
   confirm = output<void>();
   collect = output<void>();
   cancel = output<void>();
@@ -362,10 +426,46 @@ export class EndLeaseDialogComponent {
     amount: [0, [Validators.required, Validators.min(0.01)]],
   });
 
+  depositReceived = input(0);
+  settlement = input<{
+    expenses: { id: number; category: string; amount: number }[];
+    payments: { id: number; amount: number; mode: string }[];
+    spent: number;
+    extraPaid: number;
+    owed: number;
+    refund: number;
+  } | null>(null);
+  payExtra = output<{
+    amount: number;
+    mode: string;
+    reference: string | null;
+  }>();
+  editDeposit = output<void>();
+
+  modes = ['Cash', 'UPI', 'Bank transfer', 'Cheque'];
+  payMode = signal('Cash');
+  payRef = signal('');
+  owed = () => this.settlement()?.owed ?? 0;
+  blocked = () =>
+    this.checking() ||
+    this.busy() ||
+    this.dues().length > 0 ||
+    this.depositPending() > 0 ||
+    this.owed() > 0;
+
   total = () => this.dues().reduce((s, d) => s + d.balance, 0);
 
   openExpenseForm() {
     this.addingExpense.set(true);
+  }
+
+  submitExtra() {
+    this.payExtra.emit({
+      amount: this.owed(),
+      mode: this.payMode(),
+      reference: this.payRef().trim() || null,
+    });
+    this.payRef.set('');
   }
 
   closeExpenseForm() {

@@ -71,6 +71,15 @@ export class TenantDetailPageComponent {
     return t ? Math.max(0, t.securityDeposit - t.depositReceived) : 0;
   });
 
+  depositReceipt = computed(() => {
+    const documents = (this.tenant() as any)?.documents ?? [];
+
+    return (
+      documents.find((d: any) => d.key === 'deposit_receipt' && d.hasFile) ??
+      null
+    );
+  });
+
   daysLeft = computed(() => {
     const t: any = this.tenant();
     if (!t?.leaseEnd) return null;
@@ -115,6 +124,12 @@ export class TenantDetailPageComponent {
       })),
   );
 
+  raisedCount = computed(
+    () =>
+      this.rent_service.views().filter((v) => v.due.tenantId === this.id())
+        .length,
+  );
+
   async ngOnInit() {
     if (!this.tenants_service.tenants().length)
       await this.tenants_service.load();
@@ -156,7 +171,7 @@ export class TenantDetailPageComponent {
     this.endOpen.set(true);
     this.checking.set(true);
     try {
-      await this.rent_service.load(); // fresh dues, not whatever was cached
+      await Promise.all([this.rent_service.load(), this.loadSettlement()]);
     } catch {
       this.endOpen.set(false);
       this.notify.error('Could not check the rent dues.');
@@ -167,15 +182,21 @@ export class TenantDetailPageComponent {
 
   async confirmEnd() {
     const t = this.tenant();
-    if (!t || this.pendingDues().length) return;
+    if (
+      !t ||
+      this.pendingDues().length ||
+      this.depositPending() > 0 ||
+      (this.settlement()?.owed ?? 0) > 0
+    )
+      return;
     this.busy.set(true);
     try {
-      await this.tenants_service.endLease(t.id);
-      await this.tenants_service.load();
+      const r = await this.tenants_service.endLease(t.id);
       this.endOpen.set(false);
-      this.notify.success('Lease ended');
+      this.notify.success(`Lease ended. Refund ${formatInr(r.refund)}`);
     } catch (e: any) {
       this.notify.error(e.error?.detail ?? 'Could not end the lease.');
+      await Promise.all([this.rent_service.load(), this.loadSettlement()]);
     } finally {
       this.busy.set(false);
     }
@@ -267,7 +288,51 @@ export class TenantDetailPageComponent {
     }
   }
 
-  onAddTenantExpense(expense: TenantExpenseInput) {
-    console.log('Tenant expense:', expense);
+  settlement = signal<any>(null);
+
+  async loadSettlement() {
+    const t = this.tenant();
+    if (t) this.settlement.set(await this.tenants_service.getSettlement(t.id));
+  }
+
+  async onAddTenantExpense(e: TenantExpenseInput) {
+    const t = this.tenant();
+    if (!t) return;
+    try {
+      await this.tenants_service.addTenantExpense(t.id, e);
+      await this.loadSettlement();
+      this.notify.success('Expense added');
+    } catch (err: any) {
+      this.notify.error(
+        err.error?.detail?.[0]?.msg ??
+          err.error?.detail ??
+          'Could not add the expense.',
+      );
+    }
+  }
+
+  async onPayExtra(p: {
+    amount: number;
+    mode: string;
+    reference: string | null;
+  }) {
+    const t = this.tenant();
+    if (!t) return;
+    try {
+      await this.tenants_service.payExtra(t.id, p);
+      await this.loadSettlement();
+      this.notify.success('Payment recorded');
+    } catch (err: any) {
+      this.notify.error(
+        err.error?.detail?.[0]?.msg ??
+          err.error?.detail ??
+          'Could not record the payment.',
+      );
+    }
+  }
+
+  editDeposit() {
+    this.endOpen.set(false);
+    this.openEdit();
   }
 }

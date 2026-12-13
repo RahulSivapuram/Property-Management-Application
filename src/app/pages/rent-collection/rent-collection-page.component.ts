@@ -21,8 +21,11 @@ import { formatInr } from '../../shared/inr.pipe';
 import { receiptMessage, reminderMessage } from '../../shared/messages';
 import { UI } from '../../shared/ui';
 
-import { RaiseRentDialogComponent } from './dialogs/raise-rent-dialog.component';
-import { RecordPaymentDialogComponent } from './dialogs/record-payment-dialog.component';
+// import { RaiseRentDialogComponent } from './dialogs/raise-rent-dialog.component';
+import {
+  PaymentResult,
+  RecordPaymentDialogComponent,
+} from './dialogs/record-payment-dialog.component';
 import { RemindDialogComponent } from './dialogs/remind-dialog.component';
 import { WhatsappDialogComponent } from '../../shared/whatsapp-dialog/whatsapp-dialog.component';
 import { PaymentDoneDialogComponent } from './dialogs/payment-done-dialog.component';
@@ -31,7 +34,7 @@ import { TenantsService } from '../../services/tenants.service';
 
 type Tab = 'dues' | 'pending' | 'receipts';
 type StatusFilter = 'all' | DueStatus;
-type Dialog = 'raise' | 'pay' | 'remind' | null;
+type Dialog = 'pay' | 'remind' | null;
 
 interface WhatsAppTarget {
   heading: string;
@@ -57,7 +60,6 @@ const sum = (list: DueView[], pick: (v: DueView) => number) =>
   selector: 'app-rent-collection-page',
   standalone: true,
   imports: [
-    RaiseRentDialogComponent,
     RecordPaymentDialogComponent,
     RemindDialogComponent,
     WhatsappDialogComponent,
@@ -99,9 +101,14 @@ export class RentCollectionPageComponent {
     { label: 'Month', align: 'text-left' },
     { label: 'For', align: 'text-left' },
     { label: 'Due', align: 'text-left' },
+    { label: 'Rent', align: 'text-right' },
+    { label: 'Maintenance', align: 'text-right' },
+    { label: 'Parking', align: 'text-right' },
+    { label: 'Deposit', align: 'text-right' },
     { label: 'Amount', align: 'text-right' },
     { label: 'Balance', align: 'text-right' },
     { label: 'Status', align: 'text-left' },
+    { label: 'Receipt', align: 'text-right' },
     { label: '', align: 'text-right' },
   ];
   readonly receiptHeaders = [
@@ -276,34 +283,38 @@ export class RentCollectionPageComponent {
 
   // ---------- actions ----------
 
-  async onRaise(month: string) {
-    try {
-      const r = await this.rent_service.raiseRent(
-        month,
-        this.workspace.buildingFilter(),
-      );
-      this.month.set(month);
-      this.tab.set('dues');
-      this.dialog.set(null);
-      this.notify(
-        `Rent raised for ${r.created} ${r.created === 1 ? 'tenant' : 'tenants'} for ${monthLabel(month)}.`,
-      );
-    } catch (e: any) {
-      this.notify(e.error?.detail ?? 'Could not raise rent', 'error');
-    }
-  }
+  // async onRaise(month: string) {
+  //   try {
+  //     const r = await this.rent_service.raiseRent(
+  //       month,
+  //       this.workspace.buildingFilter(),
+  //     );
+  //     this.month.set(month);
+  //     this.tab.set('dues');
+  //     this.dialog.set(null);
+  //     this.notify(
+  //       `Rent raised for ${r.created} ${r.created === 1 ? 'tenant' : 'tenants'} for ${monthLabel(month)}.`,
+  //     );
+  //   } catch (e: any) {
+  //     this.notify(e.error?.detail ?? 'Could not raise rent', 'error');
+  //   }
+  // }
 
-  async onPay(input: PaymentInput) {
+  async onPay(result: PaymentResult) {
     if (this.recordingPayment()) return;
+
     const target = this.payTarget();
     if (!target) return;
 
     this.recordingPayment.set(true);
+
     try {
       const payment = await this.rent_service.recordPayment(
         target.due.id,
-        input,
+        result.input,
+        result.receipt,
       );
+
       this.payTarget.set(null);
       this.dialog.set(null);
       this.doneId.set(payment.id);
@@ -314,6 +325,8 @@ export class RentCollectionPageComponent {
           'Could not save payment',
         'error',
       );
+    } finally {
+      this.recordingPayment.set(false);
     }
   }
 
