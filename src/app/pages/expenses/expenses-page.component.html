@@ -173,10 +173,18 @@
                   @if (row.expense.status === "unpaid") {
                     <button
                       type="button"
-                      class="rounded-lg bg-[#a8203d] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#8f1a33] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/40"
+                      class="inline-flex min-w-[100px] items-center justify-center gap-2 rounded-lg bg-[#a8203d] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#8f1a33] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/40 disabled:cursor-not-allowed disabled:opacity-70"
+                      [disabled]="markingPaidId() !== null"
                       (click)="markPaid(row.expense)"
                     >
-                      Mark paid
+                      @if (markingPaidId() === row.expense.id) {
+                        <span
+                          class="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                        ></span>
+                        Processing...
+                      } @else {
+                        Mark paid
+                      }
                     </button>
                   }
                   <button

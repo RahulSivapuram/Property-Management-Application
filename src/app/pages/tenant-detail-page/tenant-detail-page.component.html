@@ -95,6 +95,56 @@
       </div>
     </div>
 
+    @if (tenant(); as t) {
+      @if (t.status === "ended" && t.depositRefund > 0) {
+        <div
+          class="rounded-2xl border border-gray-100 bg-white p-4 text-xs shadow-sm"
+        >
+          <p class="mb-2 font-bold text-gray-900">Security deposit refund</p>
+
+          @if (t.refundPaidOn) {
+            <p class="rounded-lg bg-emerald-50 px-3 py-2 text-emerald-700">
+              Refunded {{ formatInr(t.depositRefund) }} on
+              {{ formatDate(t.refundPaidOn) }} via {{ t.refundMode }}
+              @if (t.refundReference) {
+                ({{ t.refundReference }})
+              }
+            </p>
+          } @else {
+            <p class="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-amber-700">
+              Refund of {{ formatInr(t.depositRefund) }} is pending.
+            </p>
+            <div class="flex gap-2">
+              <select
+                class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-[11px]"
+                (change)="refundMode.set($any($event.target).value)"
+              >
+                @for (m of refundModes; track m) {
+                  <option [value]="m">{{ m }}</option>
+                }
+              </select>
+              <input
+                type="text"
+                placeholder="Reference (optional)"
+                [value]="refundRef()"
+                (input)="refundRef.set($any($event.target).value)"
+                class="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-1.5 text-[11px]"
+              />
+            </div>
+            <button
+              type="button"
+              [class]="ui.btnPrimary"
+              class="mt-2"
+              [disabled]="busy()"
+              (click)="markRefundPaid()"
+            >
+              Mark refund as paid
+            </button>
+          }
+        </div>
+      }
+    }
+
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <!-- Details -->
       <section
@@ -323,6 +373,7 @@
   <app-edit-tenant-dialog
     [tenant]="t"
     [error]="dialogError()"
+    [saving]="updatingTenant()"
     (save)="onEdit($event)"
     (cancel)="editing.set(false)"
   />

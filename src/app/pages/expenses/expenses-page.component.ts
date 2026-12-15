@@ -47,7 +47,7 @@ export class ExpensesPageComponent {
   dialog = signal<{ expense: Expense | null } | null>(null);
   dialogError = signal<string | null>(null);
   notice = signal<string | null>(null);
-
+  markingPaidId = signal<number | null>(null);
   monthText = computed(() => monthLabel(this.month()));
 
   buildingOptions = computed<BuildingOption[]>(() =>
@@ -179,11 +179,17 @@ export class ExpensesPageComponent {
   }
 
   async markPaid(e: Expense) {
+    if (this.markingPaidId() !== null) return;
+
     this.notice.set(null);
+    this.markingPaidId.set(e.id);
+
     try {
       await this.expenses_service.markPaid(e.id);
     } catch (err: any) {
       this.notice.set(err.error?.detail ?? 'Something went wrong.');
+    } finally {
+      this.markingPaidId.set(null);
     }
   }
 }

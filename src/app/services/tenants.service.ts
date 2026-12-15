@@ -23,6 +23,10 @@ const toTenant = (t: any): Tenant => ({
   annualHikePct: t.annual_hike_pct,
   securityDeposit: t.security_deposit,
   depositReceived: t.deposit_received,
+  depositRefund: t.deposit_refund ?? 0,
+  refundPaidOn: t.refund_paid_on ?? undefined,
+  refundMode: t.refund_mode ?? undefined,
+  refundReference: t.refund_reference ?? undefined,
   depositMode: t.deposit_mode ?? undefined,
   depositDate: t.deposit_date ?? undefined,
   documents: t.documents ?? [],
@@ -86,10 +90,10 @@ export class TenantsService {
     await this.refresh();
   }
 
-  // async endLease(id: number) {
-  //   await firstValueFrom(this.http.post(`${this.base}${id}/end_lease`, {}));
-  //   await this.refresh();
-  // }
+  async refundPaid(id: number, p: { mode: string; reference: string | null }) {
+    await firstValueFrom(this.http.post(`${this.base}${id}/refund_paid`, p));
+    await this.load();
+  }
 
   async getTenant(id: number) {
     const r = await firstValueFrom(
@@ -119,6 +123,7 @@ export class TenantsService {
           deposit_received: c.depositReceived,
           deposit_mode: c.depositMode,
           deposit_date: c.depositDate,
+          parking_charge: c.parkingCharge,
         },
       ),
     );

@@ -240,87 +240,6 @@
             </tr>
           </thead>
           <tbody>
-            <!-- @for (v of rows(); track v.due.id) {
-              <tr class="border-t border-gray-100 hover:bg-gray-50/60">
-                <td class="px-4 py-3">
-                  <div class="flex items-center gap-3">
-                    <span
-                      [class]="
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold text-white ' +
-                        avatar(v.tenantName)
-                      "
-                      >{{ initials(v.tenantName) }}</span
-                    >
-                    <div>
-                      <p class="font-semibold text-gray-900">
-                        {{ v.tenantName }}
-                      </p>
-                      <p class="text-[10px] text-gray-400">{{ v.mobile }}</p>
-                    </div>
-                  </div>
-                </td>
-                <td class="px-4 py-3">
-                  <p class="font-bold text-gray-900">{{ v.unitNumber }}</p>
-                  <p class="text-[10px] text-gray-400">{{ v.buildingName }}</p>
-                </td>
-                <td class="px-4 py-3 text-gray-700">
-                  {{ monthLabel(v.due.month) }}
-                </td>
-                <td class="px-4 py-3 text-gray-700">{{ v.due.kind }}</td>
-                <td class="px-4 py-3 text-gray-700">
-                  {{ formatDate(v.due.dueDate) }}
-                </td>
-                <td
-                  class="px-4 py-3 text-right font-medium tabular-nums text-gray-900"
-                >
-                  {{ formatInr(v.due.amount) }}
-                </td>
-                <td
-                  [class]="
-                    'px-4 py-3 text-right font-bold tabular-nums ' +
-                    (v.balance > 0 ? 'text-red-600' : 'text-emerald-600')
-                  "
-                >
-                  {{ formatInr(v.balance) }}
-                </td>
-                <td class="px-4 py-3">
-                  <span
-                    [class]="
-                      'inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ' +
-                      status[v.status].cls
-                    "
-                  >
-                    {{ status[v.status].label }}
-                  </span>
-                </td>
-                <td class="px-4 py-3">
-                  @if (v.balance > 0) {
-                    <div class="flex items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        [class]="ui.waIcon"
-                        [title]="
-                          v.due.lastReminderAt
-                            ? 'Reminder sent before. Send again'
-                            : 'Remind ' + v.tenantName
-                        "
-                        (click)="openReminder(v)"
-                      >
-                        <app-icon name="MessageCircle" [size]="14" />
-                      </button>
-                      <button
-                        type="button"
-                        [class]="ui.btnSm"
-                        (click)="openPay(v)"
-                      >
-                        Record payment
-                      </button>
-                    </div>
-                  }
-                </td>
-              </tr>
-            }  -->
-
             @for (v of rows(); track v.due.id) {
               <tr class="border-t border-gray-100 hover:bg-gray-50/60">
                 <!-- Tenant -->
@@ -422,16 +341,18 @@
                   </span>
                 </td>
 
-                <td class="px-4 py-3">
-                  <button
-                    type="button"
-                    [class]="ui.btn"
-                    (click)="rent_service.openPaymentReceipt(v.due.id)"
-                  >
-                    <app-icon name="FileText" [size]="14" />
-                    View payment proof
-                  </button>
-                </td>
+                @if (v.paid > 0) {
+                  <td class="px-4 py-3">
+                    <button
+                      type="button"
+                      [class]="ui.btn"
+                      (click)="rent_service.openPaymentReceipt(v.due.id)"
+                    >
+                      <app-icon name="FileText" [size]="14" />
+                      View payment proof
+                    </button>
+                  </td>
+                }
 
                 <!-- Actions -->
                 <td class="px-4 py-3">
@@ -477,23 +398,6 @@
                 </td>
               </tr>
             }
-            <!-- @empty {
-              <tr>
-                <td
-                  colspan="9"
-                  class="px-4 py-14 text-center text-sm text-gray-400"
-                >
-                  @if (tab() === "pending") {
-                    Nothing pending. Every due is paid.
-
-                  } @else if (!query() && statusFilter() === "all") {
-                    No dues for {{ monthLabel(month()) }}
-                  } @else {
-                    No dues match your search or filter.
-                  }
-                </td>
-              </tr>
-            } -->
           </tbody>
         </table>
       }

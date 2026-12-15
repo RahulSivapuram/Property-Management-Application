@@ -102,9 +102,12 @@ export class DashboardPageComponent {
       : iso.slice(0, 4) === this.year();
 
   scopedBuildings = computed(() => {
-    const id = this.workspace.buildingFilter();
+    const id: any = this.workspace.buildingFilter();
     const all = this.building_service.buildings();
-    return id ? all.filter((b) => b.id === id) : all;
+
+    if (id == null || id === '') return all;
+
+    return all.filter((b) => Number(b.id) === Number(id));
   });
 
   subtitle = computed(() => {
@@ -115,27 +118,41 @@ export class DashboardPageComponent {
 
   rows = computed<BuildingRow[]>(() => {
     const today = todayIso();
+    const buildings = this.scopedBuildings();
     const views = this.rent_service.views();
     const payments = this.rent_service.payments();
     const expenses = this.expenses_service.expenses();
     const units = this.units_service.units();
 
-    return this.scopedBuildings().map((building) => {
+    return buildings.map((building) => {
       const id = building.id;
+
       const dues = views.filter((v) => v.due.buildingId === id);
+
+      // Dues belonging to the selected month/year
       const periodDues = dues.filter((v) => this.inPeriod(`${v.due.month}-01`));
+
+      // Actual cash received during the selected period
+      const buildingPayments = payments.filter((p: any) => p.buildingId === id);
+
       const collected = sum(
-        payments.filter(
-          (p: any) => p.buildingId === id && this.inPeriod(p.paidOn),
-        ),
+        buildingPayments.filter((p: any) => this.inPeriod(p.paidOn)),
         (p) => p.amount,
       );
+
+      // Amount paid against dues raised in the selected period
+      const periodPaid = sum(periodDues, (v) => v.paid);
+
       const spent = sum(
         expenses.filter((e) => e.buildingId === id && this.inPeriod(e.date)),
         (e) => e.amount,
       );
+
       const mine = units.filter((u) => u.buildingId === id);
+
       const occupied = mine.filter((u) => u.status === 'occupied').length;
+
+      // Distinct tenants with overdue balances
       const late = new Set(
         dues
           .filter((v) => v.balance > 0 && v.due.dueDate < today)
@@ -148,7 +165,7 @@ export class DashboardPageComponent {
         occupied,
         occupancy: pct(occupied, mine.length),
         raised: sum(periodDues, (v) => v.due.amount),
-        periodPaid: sum(periodDues, (v) => v.paid),
+        periodPaid,
         collected,
         spent,
         net: collected - spent,
@@ -158,8 +175,75 @@ export class DashboardPageComponent {
     });
   });
 
+  // rows = computed<BuildingRow[]>(() => {
+  //   const today = todayIso();
+  //   const views = this.rent_service.views();
+  //   const payments = this.rent_service.payments();
+  //   const expenses = this.expenses_service.expenses();
+  //   const units = this.units_service.units();
+
+  //   return this.scopedBuildings().map((building) => {
+  //     const id = building.id;
+  //     const dues = views.filter((v) => v.due.buildingId === id);
+  //     const periodDues = dues.filter((v) => this.inPeriod(`${v.due.month}-01`));
+  //     const collected = sum(
+  //       payments.filter(
+  //         (p: any) => p.buildingId === id && this.inPeriod(p.paidOn),
+  //       ),
+  //       (p) => p.amount,
+  //     );
+  //     const spent = sum(
+  //       expenses.filter((e) => e.buildingId === id && this.inPeriod(e.date)),
+  //       (e) => e.amount,
+  //     );
+  //     const mine = units.filter((u) => u.buildingId === id);
+  //     const occupied = mine.filter((u) => u.status === 'occupied').length;
+  //     const late = new Set(
+  //       dues
+  //         .filter((v) => v.balance > 0 && v.due.dueDate < today)
+  //         .map((v) => v.due.tenantId),
+  //     );
+
+  //     return {
+  //       building,
+  //       units: mine.length,
+  //       occupied,
+  //       occupancy: pct(occupied, mine.length),
+  //       raised: sum(periodDues, (v) => v.due.amount),
+  //       periodPaid: sum(periodDues, (v) => v.paid),
+  //       collected,
+  //       spent,
+  //       net: collected - spent,
+  //       pending: sum(dues, (v) => v.balance),
+  //       overdueTenants: late.size,
+  //     };
+  //   });
+  // });
+
+  // totals = computed(() => {
+  //   const r = this.rows();
+  //   const t = {
+  //     units: sum(r, (x) => x.units),
+  //     occupied: sum(r, (x) => x.occupied),
+  //     raised: sum(r, (x) => x.raised),
+  //     periodPaid: sum(r, (x) => x.periodPaid),
+  //     collected: sum(r, (x) => x.collected),
+  //     spent: sum(r, (x) => x.spent),
+  //     net: sum(r, (x) => x.net),
+  //     pending: sum(r, (x) => x.pending),
+  //     overdueTenants: sum(r, (x) => x.overdueTenants),
+  //   };
+  //   return {
+  //     ...t,
+  //     occupancy: pct(t.occupied, t.units),
+  //     periodCollectedPct: pct(t.periodPaid, t.raised),
+  //     margin: pct(t.net, t.collected),
+  //   };
+  // });
+
   totals = computed(() => {
     const r = this.rows();
+
     const t = {
       units: sum(r, (x) => x.units),
       occupied: sum(r, (x) => x.occupied),
@@ -171,6 +255,7 @@ export class DashboardPageComponent {
       pending: sum(r, (x) => x.pending),
       overdueTenants: sum(r, (x) => x.overdueTenants),
     };
+
     return {
       ...t,
       occupancy: pct(t.occupied, t.units),
@@ -213,7 +298,7 @@ export class DashboardPageComponent {
       {
         label: 'Total rent collected',
         value: formatInr(t.collected, true),
-        sub: `of ${formatInr(t.raised, true)} raised`,
+        sub: `${formatInr(t.periodPaid, true)} paid against selected period dues`,
         subClass: 'text-gray-400',
         icon: 'IndianRupee',
         chip: 'bg-emerald-50 text-emerald-600',
@@ -310,8 +395,11 @@ export class DashboardPageComponent {
   );
 
   ngOnInit() {
-    if (!this.building_service.buildings().length)
+    if (!this.building_service.buildings().length) {
       this.building_service.getBuildings();
+    }
+
+    this.units_service.load();
     this.expenses_service.load();
     this.rent_service.load();
   }

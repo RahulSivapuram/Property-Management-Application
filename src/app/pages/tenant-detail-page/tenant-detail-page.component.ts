@@ -42,6 +42,10 @@ export class TenantDetailPageComponent {
   private notify = inject(NotificationService);
   tenants_service = inject(TenantsService);
 
+  refundMode = signal('Cash');
+  refundRef = signal('');
+  readonly refundModes = ['Cash', 'UPI', 'Bank transfer'];
+
   updatingTenant = signal(false);
   readonly ui = UI;
   readonly formatInr = formatInr;
@@ -270,6 +274,7 @@ export class TenantDetailPageComponent {
     try {
       await this.tenants_service.updateTenant(t.id, changes);
       await this.tenants_service.load();
+      await this.rent_service.load();
 
       this.editing.set(false);
       this.notify.success('Tenant updated successfully');
@@ -277,7 +282,7 @@ export class TenantDetailPageComponent {
       console.error('onEdit:', e);
 
       const detail = e?.error?.detail;
-
+      this.notify.error('Tenant Update Failed');
       this.dialogError.set(
         Array.isArray(detail)
           ? detail.map((x: any) => x.msg).join(', ')
@@ -308,6 +313,23 @@ export class TenantDetailPageComponent {
           err.error?.detail ??
           'Could not add the expense.',
       );
+    }
+  }
+
+  async markRefundPaid() {
+    const t = this.tenant();
+    if (!t) return;
+    this.busy.set(true);
+    try {
+      await this.tenants_service.refundPaid(t.id, {
+        mode: this.refundMode(),
+        reference: this.refundRef().trim() || null,
+      });
+      this.notify.success('Refund recorded');
+    } catch (e: any) {
+      this.notify.error(e.error?.detail ?? 'Could not record the refund.');
+    } finally {
+      this.busy.set(false);
     }
   }
 

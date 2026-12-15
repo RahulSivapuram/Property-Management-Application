@@ -176,7 +176,7 @@
           <span class="text-gray-500"
             ><app-icon name="TrendingUp" [size]="15"
           /></span>
-          Collected and spent, last six months
+          Collected and spent, six-month trend
         </h3>
         <div class="flex items-center gap-3 text-[11px] text-gray-500">
           <span class="flex items-center gap-1.5"
@@ -294,6 +294,9 @@
             <th scope="col" class="px-5 py-3">Building</th>
             <th scope="col" class="px-4 py-3">Occupancy</th>
             <th scope="col" class="px-4 py-3 text-right">Rent raised</th>
+            <th scope="col" class="px-4 py-3 text-right">Period paid</th>
+            <th scope="col" class="px-4 py-3 text-right">Cash collected</th>
+            <th scope="col" class="px-4 py-3 text-right">Expenses</th>
             <th scope="col" class="px-4 py-3 text-right">Collected</th>
             <th scope="col" class="px-4 py-3 text-right">Expenses</th>
             <th scope="col" class="px-4 py-3 text-right">Net income</th>
@@ -334,6 +337,18 @@
               <td class="px-4 py-3 text-right tabular-nums text-gray-700">
                 {{ formatInr(r.raised) }}
               </td>
+
+              <td class="px-4 py-3 text-right tabular-nums text-emerald-600">
+                {{ formatInr(r.periodPaid) }}
+              </td>
+
+              <td class="px-4 py-3 text-right tabular-nums text-gray-700">
+                {{ formatInr(r.collected) }}
+              </td>
+
+              <td class="px-4 py-3 text-right tabular-nums text-gray-700">
+                {{ formatInr(r.spent) }}
+              </td>
               <td class="px-4 py-3 text-right tabular-nums text-gray-700">
                 {{ formatInr(r.collected) }}
               </td>
@@ -371,8 +386,20 @@
                   >{{ totals().occupied }}/{{ totals().units }}</span
                 >
               </td>
-              <td class="px-4 py-3 text-right tabular-nums">
+              <td class="px-4 py-3 text-right">
                 {{ formatInr(totals().raised) }}
+              </td>
+
+              <td class="px-4 py-3 text-right text-emerald-600">
+                {{ formatInr(totals().periodPaid) }}
+              </td>
+
+              <td class="px-4 py-3 text-right">
+                {{ formatInr(totals().collected) }}
+              </td>
+
+              <td class="px-4 py-3 text-right">
+                {{ formatInr(totals().spent) }}
               </td>
               <td class="px-4 py-3 text-right tabular-nums">
                 {{ formatInr(totals().collected) }}

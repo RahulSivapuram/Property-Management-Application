@@ -18,6 +18,7 @@ import { OwnerSettingsPageComponent } from './pages/settings/owner-settings-page
 import { MonthlyClosingPageComponent } from './pages/montlyClosing/monthly-closing-page.component';
 import { TenantDetailPageComponent } from './pages/tenant-detail-page/tenant-detail-page.component';
 import { pageGuard } from './guards/page.guard';
+import { setupGuard } from './guards/setup.guard';
 
 export const routes: Routes = [
   {
@@ -25,29 +26,14 @@ export const routes: Routes = [
     component: LoginPageComponent,
     canActivate: [guestGuard],
   },
-  // {
-  //   path: '',
-  //   canActivateChild: [authGuard],
-  //   children: [
-  //     { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-  //     { path: 'dashboard', component: DashboardPageComponent },
-  //     { path: 'owners', component: OwnersComponent },
-  //     { path: 'buildings', component: BuildingsPageComponent },
-  //     { path: 'buildings/:id', component: BuildingDetailPageComponent },
-  //     { path: 'units', component: UnitsPageComponent },
-  //     { path: 'tenants', component: TenantsPageComponent },
-  //     { path: 'rent-collection', component: RentCollectionPageComponent },
-  //     { path: 'r/:id', component: ReceiptPageComponent },
-  //     { path: 'expenses', component: ExpensesPageComponent },
-  //     { path: 'reports', component: ReportsComponent },
-  //     { path: 'electricity-water', component: UtilitiesPageComponent },
-  //     { path: 'users-roles', component: UsersPageComponent },
-  //     { path: 'profitability', component: ProfitabilityPageComponent },
-  //     { path: 'monthly-closing', component: MonthlyClosingPageComponent },
-  //     { path: 'tenants/:id', component: TenantDetailPageComponent },
-  //     { path: 'owner-settings', component: OwnerSettingsPageComponent },
-  //   ],
-  // },
+  {
+    path: 'setup',
+    canActivate: [setupGuard],
+    loadComponent: () =>
+      import('./pages/setup-page/setup-page.component').then(
+        (m) => m.SetupPageComponent,
+      ),
+  },
   {
     path: '',
     canActivateChild: [authGuard, pageGuard],

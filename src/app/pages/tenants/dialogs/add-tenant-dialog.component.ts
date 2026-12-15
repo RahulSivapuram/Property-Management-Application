@@ -398,6 +398,7 @@ export class AddTenantDialogComponent {
       })),
     };
   }
+
   attachDepositReceipt(e: Event) {
     const el = e.target as HTMLInputElement;
     const file = el.files?.[0];

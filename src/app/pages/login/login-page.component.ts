@@ -5,14 +5,14 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { environment } from '../../../environment';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login-page.component.html',
   styles: [
     `
@@ -132,6 +132,7 @@ export class LoginPageComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  needsSetup = signal(false);
 
   readonly business = environment.BUSINESS;
 
@@ -154,6 +155,13 @@ export class LoginPageComponent {
   error = signal('');
   notice = signal('');
   shake = signal(false);
+
+  constructor() {
+    this.auth.needsSetup().then((v) => {
+      this.needsSetup.set(v);
+      console.log(this.needsSetup());
+    });
+  }
 
   async submit() {
     this.notice.set('');

@@ -511,6 +511,18 @@
               </svg>
             }
           </button>
+
+          @if (needsSetup()) {
+            <p class="text-center text-xs text-gray-500">
+              First time here?
+              <a
+                routerLink="/setup"
+                class="font-semibold text-[#a8203d] hover:underline"
+              >
+                Create admin account
+              </a>
+            </p>
+          }
         </form>
       </div>
     </main>

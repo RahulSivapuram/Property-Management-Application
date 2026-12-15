@@ -283,23 +283,6 @@ export class RentCollectionPageComponent {
 
   // ---------- actions ----------
 
-  // async onRaise(month: string) {
-  //   try {
-  //     const r = await this.rent_service.raiseRent(
-  //       month,
-  //       this.workspace.buildingFilter(),
-  //     );
-  //     this.month.set(month);
-  //     this.tab.set('dues');
-  //     this.dialog.set(null);
-  //     this.notify(
-  //       `Rent raised for ${r.created} ${r.created === 1 ? 'tenant' : 'tenants'} for ${monthLabel(month)}.`,
-  //     );
-  //   } catch (e: any) {
-  //     this.notify(e.error?.detail ?? 'Could not raise rent', 'error');
-  //   }
-  // }
-
   async onPay(result: PaymentResult) {
     if (this.recordingPayment()) return;
 
@@ -314,6 +297,8 @@ export class RentCollectionPageComponent {
         result.input,
         result.receipt,
       );
+
+      await this.rent_service.load();
 
       this.payTarget.set(null);
       this.dialog.set(null);

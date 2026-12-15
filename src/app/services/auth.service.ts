@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { environment } from '../../environment';
 import { firstValueFrom } from 'rxjs';
@@ -36,6 +36,13 @@ interface Session {
   user: AuthUser;
   accessToken: string;
   refreshToken: string;
+}
+export interface SetupPayload {
+  email: string;
+  full_name: string;
+  phone: string;
+  password: string;
+  setup_token: string;
 }
 
 export interface CreateUserRequest {
@@ -292,5 +299,32 @@ export class AuthService {
       localStorage.removeItem(KEY);
     } catch {}
     this.session.set(null);
+  }
+
+  //setup
+  async needsSetup(): Promise<boolean> {
+    try {
+      const res = await firstValueFrom(
+        this.http.get<{ needs_setup: boolean }>(
+          `${this.base}setup/setup-status`,
+        ),
+      );
+      return res.needs_setup;
+    } catch {
+      return false;
+    }
+  }
+
+  async setup(payload: SetupPayload): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post(`${this.base}setup/setup`, payload));
+    } catch (e) {
+      const status = (e as HttpErrorResponse).status;
+      if (status === 403)
+        this.notify.warning('Email or setup token is incorrect.');
+      if (status === 404 || status === 409)
+        this.notify.warning('An admin account already exists. Please sign in.');
+      this.notify.error('Something went wrong. Please try again.');
+    }
   }
 }

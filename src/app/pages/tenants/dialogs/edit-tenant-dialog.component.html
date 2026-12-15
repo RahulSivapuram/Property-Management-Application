@@ -21,7 +21,8 @@
       <button
         type="button"
         aria-label="Close"
-        class="-mr-1 rounded-md px-2 text-lg leading-none text-gray-400 hover:text-gray-700"
+        [disabled]="saving()"
+        class="-mr-1 rounded-md px-2 text-lg leading-none text-gray-400 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
         (click)="cancel.emit()"
       >
         ×
@@ -106,9 +107,11 @@
 
       <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()">
         @if (saving()) {
-          <span class="flex items-center gap-2">
-            <span class="animate-spin">⏳</span>
-            Saving...
+          <span class="flex items-center justify-center gap-2">
+            <span
+              class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white"
+            ></span>
+            Updating...
           </span>
         } @else {
           Save changes

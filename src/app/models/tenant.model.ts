@@ -47,9 +47,12 @@ export interface Tenant {
 
   securityDeposit: number;
   depositReceived: number;
+  depositRefund: number;
+  refundPaidOn?: string;
+  refundMode?: string;
+  refundReference?: string;
   depositMode?: DepositMode;
   depositDate?: string;
-
   documents: TenantDocument[];
 
   status: TenantStatus;
@@ -61,12 +64,16 @@ export interface Tenant {
 export type TenantInput = Omit<
   Tenant,
   | 'id'
+  | 'buildingName'
+  | 'unitNumber'
   | 'status'
   | 'pendingAmount'
   | 'createdAt'
   | 'endedOn'
-  | 'unitNumber'
-  | 'buildingName'
+  | 'depositRefund'
+  | 'refundPaidOn'
+  | 'refundMode'
+  | 'refundReference'
 >;
 
 export function tenantMonthlyTotal(
