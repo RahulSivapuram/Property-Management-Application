@@ -17,6 +17,9 @@ import { IconComponent } from '../../icon/icon.component';
 import { Building } from '../../models/building';
 import { ExpensesService } from '../../services/expenses.service';
 import { environment } from '../../../environment';
+import { effect } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 type Mode = 'month' | 'year';
 
@@ -59,7 +62,10 @@ export class DashboardPageComponent {
   private units_service = inject(UnitsService);
   private auth = inject(AuthService);
   workspace = inject(WorkspaceService);
+  private http = inject(HttpClient);
 
+  forfeited = signal(0);
+  private forfeitedRequestId = 0;
   readonly formatInr = formatInr;
   readonly axisLabel = axisLabel;
   readonly business = environment.BUSINESS;
@@ -175,92 +181,34 @@ export class DashboardPageComponent {
     });
   });
 
-  // rows = computed<BuildingRow[]>(() => {
-  //   const today = todayIso();
-  //   const views = this.rent_service.views();
-  //   const payments = this.rent_service.payments();
-  //   const expenses = this.expenses_service.expenses();
-  //   const units = this.units_service.units();
-
-  //   return this.scopedBuildings().map((building) => {
-  //     const id = building.id;
-  //     const dues = views.filter((v) => v.due.buildingId === id);
-  //     const periodDues = dues.filter((v) => this.inPeriod(`${v.due.month}-01`));
-  //     const collected = sum(
-  //       payments.filter(
-  //         (p: any) => p.buildingId === id && this.inPeriod(p.paidOn),
-  //       ),
-  //       (p) => p.amount,
-  //     );
-  //     const spent = sum(
-  //       expenses.filter((e) => e.buildingId === id && this.inPeriod(e.date)),
-  //       (e) => e.amount,
-  //     );
-  //     const mine = units.filter((u) => u.buildingId === id);
-  //     const occupied = mine.filter((u) => u.status === 'occupied').length;
-  //     const late = new Set(
-  //       dues
-  //         .filter((v) => v.balance > 0 && v.due.dueDate < today)
-  //         .map((v) => v.due.tenantId),
-  //     );
-
-  //     return {
-  //       building,
-  //       units: mine.length,
-  //       occupied,
-  //       occupancy: pct(occupied, mine.length),
-  //       raised: sum(periodDues, (v) => v.due.amount),
-  //       periodPaid: sum(periodDues, (v) => v.paid),
-  //       collected,
-  //       spent,
-  //       net: collected - spent,
-  //       pending: sum(dues, (v) => v.balance),
-  //       overdueTenants: late.size,
-  //     };
-  //   });
-  // });
-
-  // totals = computed(() => {
-  //   const r = this.rows();
-  //   const t = {
-  //     units: sum(r, (x) => x.units),
-  //     occupied: sum(r, (x) => x.occupied),
-  //     raised: sum(r, (x) => x.raised),
-  //     periodPaid: sum(r, (x) => x.periodPaid),
-  //     collected: sum(r, (x) => x.collected),
-  //     spent: sum(r, (x) => x.spent),
-  //     net: sum(r, (x) => x.net),
-  //     pending: sum(r, (x) => x.pending),
-  //     overdueTenants: sum(r, (x) => x.overdueTenants),
-  //   };
-  //   return {
-  //     ...t,
-  //     occupancy: pct(t.occupied, t.units),
-  //     periodCollectedPct: pct(t.periodPaid, t.raised),
-  //     margin: pct(t.net, t.collected),
-  //   };
-  // });
-
   totals = computed(() => {
     const r = this.rows();
 
-    const t = {
-      units: sum(r, (x) => x.units),
-      occupied: sum(r, (x) => x.occupied),
-      raised: sum(r, (x) => x.raised),
-      periodPaid: sum(r, (x) => x.periodPaid),
-      collected: sum(r, (x) => x.collected),
-      spent: sum(r, (x) => x.spent),
-      net: sum(r, (x) => x.net),
-      pending: sum(r, (x) => x.pending),
-      overdueTenants: sum(r, (x) => x.overdueTenants),
-    };
+    const units = sum(r, (x) => x.units);
+    const occupied = sum(r, (x) => x.occupied);
+    const raised = sum(r, (x) => x.raised);
+    const periodPaid = sum(r, (x) => x.periodPaid);
+    const spent = sum(r, (x) => x.spent);
+    const pending = sum(r, (x) => x.pending);
+    const overdueTenants = sum(r, (x) => x.overdueTenants);
+
+    const collected = sum(r, (x) => x.collected) + this.forfeited();
+
+    const net = collected - spent;
 
     return {
-      ...t,
-      occupancy: pct(t.occupied, t.units),
-      periodCollectedPct: pct(t.periodPaid, t.raised),
-      margin: pct(t.net, t.collected),
+      units,
+      occupied,
+      raised,
+      periodPaid,
+      collected,
+      spent,
+      net,
+      pending,
+      overdueTenants,
+      occupancy: pct(occupied, units),
+      periodCollectedPct: pct(periodPaid, raised),
+      margin: pct(net, collected),
     };
   });
 
@@ -394,6 +342,17 @@ export class DashboardPageComponent {
       .join('. '),
   );
 
+  constructor() {
+    effect(() => {
+      const mode = this.mode();
+      const month = this.month();
+      const year = this.year();
+      const buildingId = this.workspace.buildingFilter();
+
+      void this.loadForfeited(mode, month, year, buildingId);
+    });
+  }
+
   ngOnInit() {
     if (!this.building_service.buildings().length) {
       this.building_service.getBuildings();
@@ -402,6 +361,51 @@ export class DashboardPageComponent {
     this.units_service.load();
     this.expenses_service.load();
     this.rent_service.load();
+  }
+
+  private async loadForfeited(
+    mode: Mode,
+    month: string,
+    year: string,
+    buildingId: number | string | null,
+  ) {
+    const requestId = ++this.forfeitedRequestId;
+
+    const months =
+      mode === 'month'
+        ? [month]
+        : Array.from(
+            { length: 12 },
+            (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`,
+          );
+
+    const amounts = await Promise.all(
+      months.map(async (m) => {
+        const params: Record<string, string> = { month: m };
+
+        if (buildingId != null && buildingId !== '') {
+          params['building_id'] = String(buildingId);
+        }
+
+        try {
+          const response = await firstValueFrom(
+            this.http.get<{ amount: number }>(
+              `${environment.webserviceurl}reservations/forfeited`,
+              { params },
+            ),
+          );
+
+          return Number(response.amount) || 0;
+        } catch (error) {
+          console.error('Failed to load forfeited bookings:', error);
+          return 0;
+        }
+      }),
+    );
+
+    if (requestId === this.forfeitedRequestId) {
+      this.forfeited.set(amounts.reduce((total, amount) => total + amount, 0));
+    }
   }
 
   segClass(active: boolean): string {

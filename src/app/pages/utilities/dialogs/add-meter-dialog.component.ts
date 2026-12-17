@@ -73,6 +73,8 @@ export class AddMeterDialogComponent implements OnInit {
     openingReading: '0',
   });
 
+  saving = input<boolean>(false);
+
   ngOnInit() {
     console.log('units', this.units(), 'building', this.form().buildingId);
     const id = this.defaultBuildingId() || this.buildings()[0]?.id || 0;
@@ -126,10 +128,13 @@ export class AddMeterDialogComponent implements OnInit {
   // ---------- save ----------
 
   submit() {
+    if (this.saving()) return;
+
     if (Object.keys(this.errs()).length) {
       this.showErrors.set(true);
       return;
     }
+
     this.save.emit(this.toInput());
   }
 

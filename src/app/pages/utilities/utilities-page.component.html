@@ -279,11 +279,18 @@
                   } @else {
                     <button
                       type="button"
-                      class="rounded-lg bg-[#a8203d] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#8f1a33] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#a8203d]"
-                      [disabled]="!row.preview"
+                      class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#a8203d] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#8f1a33] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/40 disabled:cursor-not-allowed disabled:opacity-40"
+                      [disabled]="!row.preview || makingBill() !== null"
                       (click)="makeBill(row)"
                     >
-                      Make bill
+                      @if (makingBill() === row.meter.id) {
+                        <span
+                          class="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                        ></span>
+                        Generating...
+                      } @else {
+                        Make bill
+                      }
                     </button>
                   }
                 </div>
@@ -312,6 +319,7 @@
     [defaultBuildingId]="defaultBuildingId()"
     [defaultKind]="tab()"
     [error]="dialogError()"
+    [saving]="savingMeter()"
     (save)="onAdd($event)"
     (cancel)="dialog.set(false)"
     (buildingChange)="units_service.load($event)"

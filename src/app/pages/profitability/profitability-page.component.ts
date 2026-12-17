@@ -5,6 +5,11 @@ import { ProfitabilityService } from '../../services/profitability.service';
 import { WorkspaceService } from '../../services/workspace.service';
 import { addMonths, currentMonth, monthLabel } from '../../shared/dates';
 import { formatInr } from '../../shared/inr.pipe';
+import { environment } from '../../../environment';
+import { HttpClient } from '@angular/common/http';
+import { effect } from '@angular/core';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 type Mode = 'month' | 'year';
 
@@ -37,7 +42,9 @@ function axisLabel(v: number): string {
 export class ProfitabilityPageComponent {
   private service = inject(ProfitabilityService);
   workspace = inject(WorkspaceService);
+  http = inject(HttpClient);
 
+  forfeited = signal(0);
   readonly formatInr = formatInr;
   readonly axisLabel = axisLabel;
   readonly loading = this.service.loading;
@@ -63,7 +70,13 @@ export class ProfitabilityPageComponent {
   );
 
   constructor() {
-    this.reload();
+    effect(
+      () => {
+        this.workspace.buildingFilter();
+        this.reload();
+      },
+      { allowSignalWrites: true },
+    );
   }
 
   rows = computed(() => {
@@ -109,7 +122,7 @@ export class ProfitabilityPageComponent {
     return [
       {
         label: 'Rent collected',
-        value: formatInr(t.collected, true),
+        value: formatInr(t.collected + this.forfeited(), true),
         sub: `${t.collectedPct}% of rent raised`,
         subClass: 'text-gray-400',
         icon: 'IndianRupee',
@@ -187,17 +200,14 @@ export class ProfitabilityPageComponent {
 
   setMode(m: Mode) {
     this.mode.set(m);
-    this.reload();
   }
 
   onMonth(e: Event) {
     this.month.set((e.target as HTMLSelectElement).value);
-    this.reload();
   }
 
   onYear(e: Event) {
     this.year.set((e.target as HTMLSelectElement).value);
-    this.reload();
   }
 
   segClass(active: boolean): string {
@@ -206,10 +216,63 @@ export class ProfitabilityPageComponent {
 
   private reload() {
     this.error.set(null);
+
+    const mode = this.mode();
+    const period = mode === 'month' ? this.month() : this.year();
+    const buildingId = this.workspace.buildingFilter();
+
     this.service
-      .load(this.mode(), this.mode() === 'month' ? this.month() : this.year())
+      .load(mode, period)
       .catch(() =>
         this.error.set('Could not load profitability. Please try again.'),
       );
+
+    if (mode === 'month') {
+      this.loadForfeited(period, buildingId);
+    } else {
+      const requests = Array.from({ length: 12 }, (_, i) => {
+        const month = `${period}-${String(i + 1).padStart(2, '0')}`;
+        const params: Record<string, string> = { month };
+
+        if (buildingId) {
+          params['building_id'] = String(buildingId);
+        }
+
+        return this.http
+          .get<{
+            amount: number;
+          }>(`${environment.webserviceurl}reservations/forfeited`, { params })
+          .pipe(catchError(() => of({ amount: 0 })));
+      });
+
+      forkJoin(requests).subscribe((results) => {
+        this.forfeited.set(
+          results.reduce((total, result) => total + result.amount, 0),
+        );
+      });
+    }
+  }
+
+  loadForfeited(month: string, buildingId?: number | null) {
+    const params: Record<string, string> = { month };
+
+    if (buildingId) {
+      params['building_id'] = String(buildingId);
+    }
+
+    this.http
+      .get<{
+        amount: number;
+      }>(`${environment.webserviceurl}reservations/forfeited`, { params })
+      .subscribe({
+        next: (res: any) => {
+          this.forfeited.set(res.amount);
+          console.log('forfeited', this.forfeited());
+        },
+        error: (err: any) => {
+          console.error('Failed to load forfeited reservations:', err);
+          this.forfeited.set(0);
+        },
+      });
   }
 }

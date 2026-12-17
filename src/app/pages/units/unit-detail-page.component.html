@@ -1,16 +1,26 @@
 <div class="w-full max-w-3xl pb-10">
-  <a routerLink="/units" class="mb-3 inline-block text-xs text-gray-500 hover:text-[#a8203d]">
+  <a
+    routerLink="/units"
+    class="mb-3 inline-block text-xs text-gray-500 hover:text-[#a8203d]"
+  >
     Back to units
   </a>
 
   @if (unit(); as u) {
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <app-unit-reservation [unit]="u" />
+    <div class="mb-6 mt-3 flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 class="mb-1 text-3xl font-bold text-gray-900">Unit {{ u.number }}</h1>
-        <p class="text-xs text-gray-500">{{ u.buildingName }}, {{ floorLabel(u.floorLevel) }}</p>
+        <h1 class="mb-1 text-3xl font-bold text-gray-900">
+          Unit {{ u.number }}
+        </h1>
+        <p class="text-xs text-gray-500">
+          {{ u.buildingName }}, {{ floorLabel(u.floorLevel) }}
+        </p>
       </div>
       @if (!draft()) {
-        <button type="button" [class]="ui.btnPrimary" (click)="edit()">Edit unit</button>
+        <button type="button" [class]="ui.btnPrimary" (click)="edit()">
+          Edit unit
+        </button>
       }
     </div>
 
@@ -18,32 +28,64 @@
       @if (draft(); as d) {
         <form (submit)="$event.preventDefault(); save()">
           @if (error(); as msg) {
-            <p class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{{ msg }}</p>
+            <p
+              class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700"
+              role="alert"
+            >
+              {{ msg }}
+            </p>
           }
 
           <div class="grid gap-4 text-xs sm:grid-cols-2">
-            <label>Unit number
-              <input [class]="fld" [value]="d.number" (input)="set('number', $event)" />
+            <label
+              >Unit number
+              <input
+                [class]="fld"
+                [value]="d.number"
+                (input)="set('number', $event)"
+              />
             </label>
-            <label>Type
-              <input [class]="fld" [value]="d.type" (input)="set('type', $event)" />
+            <label
+              >Type
+              <input
+                [class]="fld"
+                [value]="d.type"
+                (input)="set('type', $event)"
+              />
             </label>
             @for (f of numberFields; track f.key) {
-              <label>{{ f.label }}
-                <input type="number" min="0" [class]="fld" [value]="d[f.key]" (input)="set(f.key, $event)" />
+              <label
+                >{{ f.label }}
+                <input
+                  type="number"
+                  min="0"
+                  [class]="fld"
+                  [value]="d[f.key]"
+                  (input)="set(f.key, $event)"
+                />
               </label>
             }
-            <label>Status
+            <label
+              >Status
               <select [class]="fld" (change)="set('status', $event)">
                 @for (s of statuses; track s) {
-                  <option [value]="s" [selected]="s === d.status">{{ s }}</option>
+                  <option [value]="s" [selected]="s === d.status">
+                    {{ s }}
+                  </option>
                 }
               </select>
             </label>
           </div>
 
           <div class="mt-5 flex justify-end gap-2">
-            <button type="button" [class]="ui.btn" [disabled]="saving()" (click)="draft.set(null)">Cancel</button>
+            <button
+              type="button"
+              [class]="ui.btn"
+              [disabled]="saving()"
+              (click)="draft.set(null)"
+            >
+              Cancel
+            </button>
             <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()">
               {{ saving() ? "Saving..." : "Save changes" }}
             </button>
@@ -54,7 +96,9 @@
           @for (item of details(); track item.label) {
             <div>
               <dt class="text-[11px] text-gray-500">{{ item.label }}</dt>
-              <dd class="text-sm font-medium text-gray-900">{{ item.value }}</dd>
+              <dd class="text-sm font-medium text-gray-900">
+                {{ item.value }}
+              </dd>
             </div>
           }
         </dl>

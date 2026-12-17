@@ -4,13 +4,18 @@ import { Unit, UnitStatus, floorLabel } from '../../models/unit.model';
 import { UnitsService } from '../../services/units.service';
 import { formatInr } from '../../shared/inr.pipe';
 import { UI } from '../../shared/ui';
+import { UnitReservationComponent } from './unit-reservation.component';
 
-type NumberKey = 'monthlyRent' | 'depositMonths' | 'parkingFees' | 'maintenance';
+type NumberKey =
+  | 'monthlyRent'
+  | 'depositMonths'
+  | 'parkingFees'
+  | 'maintenance';
 
 @Component({
   selector: 'app-unit-detail-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, UnitReservationComponent],
   templateUrl: './unit-detail-page.component.html',
 })
 export class UnitDetailPageComponent implements OnInit {
@@ -29,7 +34,9 @@ export class UnitDetailPageComponent implements OnInit {
   readonly fld =
     'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900 focus:border-[#a8203d] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/20';
 
-  unit = computed(() => this.units_service.units().find((u) => u.id === this.id));
+  unit = computed(() =>
+    this.units_service.units().find((u) => u.id === this.id),
+  );
   draft = signal<Unit | null>(null); // non-null while editing
   saving = signal(false);
   error = signal<string | null>(null);
@@ -85,7 +92,8 @@ export class UnitDetailPageComponent implements OnInit {
     } catch (e: any) {
       const detail = e.error?.detail;
       this.error.set(
-        detail?.[0]?.msg ?? (typeof detail === 'string' ? detail : 'Could not save the unit.'),
+        detail?.[0]?.msg ??
+          (typeof detail === 'string' ? detail : 'Could not save the unit.'),
       );
     } finally {
       this.saving.set(false);

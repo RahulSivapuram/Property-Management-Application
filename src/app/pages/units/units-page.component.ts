@@ -17,6 +17,8 @@ import {
 import { AddUnitDialogComponent } from '../buildings/building-detail/dialogs/add-unit-dialog.component';
 import { IconComponent } from '../../icon/icon.component';
 import { Router, RouterLink } from '@angular/router';
+import { environment } from '../../../environment';
+import { HttpClient } from '@angular/common/http';
 
 type StatusFilter = 'all' | UnitStatus;
 
@@ -42,7 +44,7 @@ export class UnitsPageComponent {
   units_service = inject(UnitsService);
   workspace = inject(WorkspaceService);
   router = inject(Router);
-
+  http = inject(HttpClient);
   readonly ui = UI;
   readonly floorLabel = floorLabel;
   readonly formatInr = formatInr;
@@ -65,6 +67,7 @@ export class UnitsPageComponent {
     { label: 'Status', align: 'text-left' },
   ];
 
+  reserved = signal(new Set<number>());
   query = signal('');
   status = signal<StatusFilter>('all');
   dialog = signal<'unit' | 'bulk' | null>(null);
@@ -139,9 +142,18 @@ export class UnitsPageComponent {
   savingUnit = signal(false);
 
   ngOnInit() {
+    this.http
+      .get<number[]>(`${environment.webserviceurl}reservations/active`)
+      .subscribe((ids) => this.reserved.set(new Set(ids)));
     if (!this.building_service.buildings().length)
       this.building_service.getBuildings();
     this.units_service.load();
+  }
+
+  badge(u: Unit) {
+    return u.status === 'vacant' && this.reserved().has(u.id)
+      ? { label: 'Reserved', cls: 'bg-sky-50 text-sky-700' }
+      : STATUS_PILL[u.status];
   }
 
   onSearch(e: Event) {

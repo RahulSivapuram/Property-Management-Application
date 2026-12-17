@@ -185,7 +185,21 @@
       <button type="button" [class]="ui.btn" (click)="cancel.emit()">
         Cancel
       </button>
-      <button type="submit" [class]="ui.btnPrimary">Add meter</button>
+      <button
+        type="submit"
+        [class]="ui.btnPrimary"
+        [disabled]="saving()"
+        class="inline-flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        @if (saving()) {
+          <span
+            class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white"
+          ></span>
+          Saving...
+        } @else {
+          Add meter
+        }
+      </button>
     </div>
   </form>
 </div>

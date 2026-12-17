@@ -124,10 +124,10 @@
                 <span
                   [class]="
                     'inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ' +
-                    pill[row.unit.status].cls
+                    badge(row.unit).cls
                   "
                 >
-                  {{ pill[row.unit.status].label }}
+                  {{ badge(row.unit).label }}
                 </span>
               </td>
             </tr>

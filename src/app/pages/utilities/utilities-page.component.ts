@@ -59,7 +59,10 @@ export class UtilitiesPageComponent {
   dialogError = signal<string | null>(null);
   notice = signal<string | null>(null);
   monthText = computed(() => monthLabel(this.month()));
-  /** Meters of the picked building (or all buildings). */
+  savingMeter = signal(false);
+  makingBill = signal<number | null>(null);
+
+  //computes
   private scopedMeters = computed(() => {
     const id = this.workspace.buildingFilter();
     const list = this.utilities_service.meters();
@@ -70,7 +73,6 @@ export class UtilitiesPageComponent {
       .length,
     water: this.scopedMeters().filter((m) => m.kind === 'water').length,
   }));
-  /** Bills of this month in the picked building (or all). */
   private scopedBills = computed(() => {
     const id = this.workspace.buildingFilter();
     return this.utilities_service
@@ -185,29 +187,36 @@ export class UtilitiesPageComponent {
         : 'border-transparent text-gray-500 hover:text-gray-800'
     }`;
   }
+
   onDraft(meterId: number, e: Event) {
     const value = (e.target as HTMLInputElement).value;
     this.drafts.update((d) => ({ ...d, [meterId]: value }));
   }
+
   rateText(m: Meter): string {
     return `₹${m.ratePerUnit.toLocaleString('en-IN', { maximumFractionDigits: 2 })}/unit`;
   }
-  makeBill(row: Row) {
-    if (!row.preview) return;
-    this.run(
-      this.utilities_service.makeBill(
-        row.meter.id,
-        this.month(),
-        Number(row.draft),
-      ),
-      () =>
-        this.drafts.update((d) => {
-          const { [row.meter.id]: _gone, ...rest } = d;
-          return rest;
-        }),
-    );
-  }
 
+  makeBill(row: Row) {
+    if (!row.preview || this.makingBill() !== null) return;
+
+    this.makingBill.set(row.meter.id);
+
+    this.utilities_service
+      .makeBill(row.meter.id, this.month(), Number(row.draft))
+      .subscribe({
+        next: () => {
+          this.drafts.update((d) => {
+            const { [row.meter.id]: _gone, ...rest } = d;
+            return rest;
+          });
+          this.makingBill.set(null);
+        },
+        error: (e) => {
+          this.makingBill.set(null);
+        },
+      });
+  }
   undo(row: Row) {
     if (!row.bill) return;
 
@@ -224,16 +233,26 @@ export class UtilitiesPageComponent {
     this.dialogError.set(null);
     this.dialog.set(true);
   }
+
   onAdd(input: MeterInput) {
+    if (this.savingMeter()) return;
+
+    this.savingMeter.set(true);
+    this.dialogError.set(null);
+
     this.utilities_service.addMeter(input).subscribe({
       next: () => {
         this.dialog.set(false);
-
         this.tab.set(input.kind);
+        this.savingMeter.set(false);
       },
-      error: (e) => this.dialogError.set(errMsg(e)),
+      error: (e) => {
+        this.dialogError.set(errMsg(e));
+        this.savingMeter.set(false);
+      },
     });
   }
+
   private run(call: Observable<unknown>, done?: () => void) {
     this.notice.set(null);
     call.subscribe({

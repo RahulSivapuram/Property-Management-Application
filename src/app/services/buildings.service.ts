@@ -121,7 +121,10 @@ export class BuildingsService {
         environment.webserviceurl + `buildings/update_building/${id}`,
         {
           name: changes.name,
-          building_type: changes.type,
+          building_type: changes.type
+            ?.trim()
+            .toLowerCase()
+            .replace(/\s+/g, '_'),
           location: changes.location,
           manager_id: changes.managerId,
           amenities: changes.amenities,

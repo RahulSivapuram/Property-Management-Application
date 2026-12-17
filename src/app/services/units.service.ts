@@ -114,7 +114,7 @@ export class UnitsService {
 
   async updateUnit(id: number, u: Unit) {
     return firstValueFrom(
-      this.http.patch(`/buildings/${u.buildingId}/units/${id}`, {
+      this.http.patch(`${this.base}units/${u.buildingId}/units/${id}`, {
         unit_number: u.number,
         unit_type: u.type,
         monthly_rent: u.monthlyRent,

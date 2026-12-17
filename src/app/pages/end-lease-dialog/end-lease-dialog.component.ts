@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { formatInr } from '../../shared/inr.pipe';
 import { formatDate } from '../../shared/dates';
 import { UI } from '../../shared/ui';
+import { AuthService } from '../../services/auth.service';
 
 export interface PendingDue {
   id: number;
@@ -323,12 +324,24 @@ export interface TenantExpenseInput {
                     <div class="flex gap-2">
                       <select
                         class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-[11px]"
-                        (change)="payMode.set($any($event.target).value)"
+                        (change)="
+                          payMode.set($any($event.target).value);
+                          cashError.set('')
+                        "
                       >
                         @for (m of modes; track m) {
                           <option [value]="m">{{ m }}</option>
                         }
                       </select>
+
+                      @if (cashError()) {
+                        <p
+                          class="mt-2 text-[10px] font-medium text-red-600"
+                          role="alert"
+                        >
+                          {{ cashError() }}
+                        </p>
+                      }
                       <input
                         type="text"
                         placeholder="Reference (optional)"
@@ -395,6 +408,7 @@ export interface TenantExpenseInput {
 })
 export class EndLeaseDialogComponent {
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
 
   name = input.required<string>();
   unit = input.required<string>();
@@ -407,6 +421,7 @@ export class EndLeaseDialogComponent {
   confirm = output<void>();
   collect = output<void>();
   cancel = output<void>();
+  cashError = signal('');
 
   addExpense = output<TenantExpenseInput>();
 
@@ -460,11 +475,21 @@ export class EndLeaseDialogComponent {
   }
 
   submitExtra() {
+    if (this.payMode() === 'Cash' && !this.canUseCash()) {
+      this.cashError.set(
+        'Only Admin and Super Admin can record cash payments.',
+      );
+      return;
+    }
+
+    this.cashError.set('');
+
     this.payExtra.emit({
       amount: this.owed(),
       mode: this.payMode(),
       reference: this.payRef().trim() || null,
     });
+
     this.payRef.set('');
   }
 
@@ -525,5 +550,15 @@ export class EndLeaseDialogComponent {
     });
 
     this.closeExpenseForm();
+  }
+
+  private canUseCash(): boolean {
+    const user = this.auth.user() as any;
+
+    const role = user?.role?.role_name ?? user?.role_name ?? user?.role ?? '';
+
+    return ['admin', 'super_admin'].includes(
+      String(role).toLowerCase().replace(/\s+/g, '_'),
+    );
   }
 }

@@ -1,4 +1,11 @@
-import { Component, OnInit, input, output, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -16,6 +23,7 @@ import { formatInr } from '../../../shared/inr.pipe';
 import { ModalComponent } from '../../../shared/modal.component';
 import { UI } from '../../../shared/ui';
 import { IconComponent } from '../../../icon/icon.component';
+import { AuthService } from '../../../services/auth.service';
 
 export interface PaymentResult {
   input: PaymentInput;
@@ -69,12 +77,17 @@ export interface PaymentResult {
                   ' whitespace-nowrap ' +
                   (form.controls.mode.value === m ? ui.segOn : ui.segOff)
                 "
-                (click)="form.controls.mode.setValue(m)"
+                (click)="form.controls.mode.setValue(m); cashError.set(null)"
               >
                 {{ m }}
               </button>
             }
           </div>
+          @if (cashError()) {
+            <p class="text-xs text-red-600" role="alert">
+              {{ cashError() }}
+            </p>
+          }
         </div>
 
         <!-- Payment receipt upload -->
@@ -175,6 +188,10 @@ export class RecordPaymentDialogComponent implements OnInit {
   readonly ui = UI;
   readonly modes = PAYMENT_MODES;
 
+  private auth = inject(AuthService);
+
+  cashError = signal<string | null>(null);
+
   view = input.required<DueView>();
   save = output<any>();
   cancel = output<void>();
@@ -224,6 +241,15 @@ export class RecordPaymentDialogComponent implements OnInit {
 
     const v: any = this.form.getRawValue();
 
+    if (v.mode === 'Cash' && !this.canUseCash()) {
+      this.cashError.set(
+        'Only Admin and Super Admin can record cash payments.',
+      );
+      return;
+    }
+
+    this.cashError.set(null);
+
     this.save.emit({
       input: {
         amount: v.amount ?? 0,
@@ -257,6 +283,15 @@ export class RecordPaymentDialogComponent implements OnInit {
     }
 
     this.selectedReceipt.set(file);
+  }
+
+  private canUseCash(): boolean {
+    const user = this.auth.user() as any;
+    const role = user?.role?.role_name ?? user?.role_name ?? user?.role ?? '';
+
+    return ['admin', 'super_admin'].includes(
+      String(role).toLowerCase().replace(/\s+/g, '_'),
+    );
   }
 
   removeReceipt() {
