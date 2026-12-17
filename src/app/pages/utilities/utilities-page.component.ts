@@ -136,10 +136,11 @@ export class UtilitiesPageComponent {
       .sort((a, b) => {
         const ua = a.meter.unitId ? 1 : 0;
         const ub = b.meter.unitId ? 1 : 0;
+
         return (
           ua - ub ||
           a.meter.buildingId - b.meter.buildingId ||
-          a.meter.name.localeCompare(b.meter.name, undefined, { numeric: true })
+          a.meter.id - b.meter.id
         );
       });
   });
@@ -206,12 +207,19 @@ export class UtilitiesPageComponent {
         }),
     );
   }
+
   undo(row: Row) {
     if (!row.bill) return;
-    if (confirm(`Undo the ${this.monthText()} bill for ${row.meter.name}?`)) {
-      this.run(this.utilities_service.undoBill(row.bill!.id));
+
+    if (
+      confirm(
+        `Undo the ${this.monthText()} ${row.meter.kind} bill for this meter?`,
+      )
+    ) {
+      this.run(this.utilities_service.undoBill(row.bill.id));
     }
   }
+
   openAdd() {
     this.dialogError.set(null);
     this.dialog.set(true);

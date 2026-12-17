@@ -16,6 +16,7 @@ import {
 } from '../buildings/building-detail/dialogs/bulk-units-dialog.component';
 import { AddUnitDialogComponent } from '../buildings/building-detail/dialogs/add-unit-dialog.component';
 import { IconComponent } from '../../icon/icon.component';
+import { Router, RouterLink } from '@angular/router';
 
 type StatusFilter = 'all' | UnitStatus;
 
@@ -28,13 +29,19 @@ const STATUS_PILL: Record<UnitStatus, { label: string; cls: string }> = {
 @Component({
   selector: 'app-units-page',
   standalone: true,
-  imports: [AddUnitDialogComponent, BulkUnitsDialogComponent, IconComponent],
+  imports: [
+    AddUnitDialogComponent,
+    BulkUnitsDialogComponent,
+    IconComponent,
+    RouterLink,
+  ],
   templateUrl: './units-page.component.html',
 })
 export class UnitsPageComponent {
   building_service = inject(BuildingsService);
   units_service = inject(UnitsService);
   workspace = inject(WorkspaceService);
+  router = inject(Router);
 
   readonly ui = UI;
   readonly floorLabel = floorLabel;

@@ -161,7 +161,7 @@ import { UI } from '../../../../shared/ui';
               Based on months
             </button>
 
-            <button
+            <!-- <button
               type="button"
               (click)="depositMode.setValue('custom')"
               [class]="
@@ -171,7 +171,7 @@ import { UI } from '../../../../shared/ui';
               "
             >
               Custom amount
-            </button>
+            </button> -->
           </div>
 
           @if (depositMode.value === 'months') {
@@ -190,7 +190,7 @@ import { UI } from '../../../../shared/ui';
               </select>
             </div>
           } @else {
-            <div class="w-full">
+            <!-- <div class="w-full">
               <label class="block text-sm text-gray-500 mb-1">
                 Custom deposit amount (₹)
               </label>
@@ -202,7 +202,7 @@ import { UI } from '../../../../shared/ui';
                 class="w-full rounded-lg border border-gray-200 px-3 py-2.5"
                 [formControl]="form.controls.securityDeposit"
               />
-            </div>
+            </div> -->
           }
 
           <!-- Deposit summary -->
@@ -246,7 +246,7 @@ export class AddUnitDialogComponent {
   readonly furnishings = FURNISHINGS;
   readonly floorLabel = floorLabel;
 
-  readonly depositMonthOptions = [1, 2, 3, 4, 5, 6];
+  readonly depositMonthOptions = [3, 4, 5, 6];
 
   levels = input.required<number[]>();
   taken = input<string[]>([]);
@@ -286,7 +286,7 @@ export class AddUnitDialogComponent {
 
     depositMonths: new FormControl(2, {
       nonNullable: true,
-      validators: [Validators.required, Validators.min(1)],
+      validators: [Validators.required, Validators.min(3)],
     }),
 
     securityDeposit: new FormControl<number | null>({

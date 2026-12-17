@@ -67,7 +67,7 @@ export class EditTenantDialogComponent implements OnInit {
         { k: 'monthlyRent', l: 'Monthly rent (₹)', t: 'number', req: true },
         { k: 'maintenance', l: 'Maintenance (₹ per month)', t: 'number' },
         { k: 'rentDueDay', l: 'Rent due on day (1 to 28)', t: 'number' },
-        { k: 'annualHikePct', l: 'Yearly increase (%)', t: 'number' },
+
         { k: 'parkingCharge', l: 'Parking fees (₹ per month)', t: 'number' },
       ],
     },
@@ -98,7 +98,6 @@ export class EditTenantDialogComponent implements OnInit {
       monthlyRent: s(t.monthlyRent),
       maintenance: s(t.maintenance),
       rentDueDay: s(t.rentDueDay),
-      annualHikePct: s(t.annualHikePct),
       securityDeposit: s(t.securityDeposit),
       depositReceived: s(t.depositReceived),
       depositMode: s(t.depositMode) || DEPOSIT_MODES[0],
@@ -135,9 +134,7 @@ export class EditTenantDialogComponent implements OnInit {
     const day = num(f['rentDueDay']);
     if (!Number.isInteger(day) || day < 1 || day > 28)
       e['rentDueDay'] = 'Pick a day from 1 to 28.';
-    const hike = num(f['annualHikePct']);
-    if (f['annualHikePct']?.trim() && !(hike >= 0 && hike <= 100))
-      e['annualHikePct'] = 'Enter 0 to 100.';
+
     const dep = num(f['securityDeposit']),
       got = num(f['depositReceived']);
     if (f['securityDeposit']?.trim() === '' || !(dep >= 0))
@@ -178,7 +175,6 @@ export class EditTenantDialogComponent implements OnInit {
       monthlyRent: num(f['monthlyRent']),
       maintenance: num(f['maintenance']) || 0,
       rentDueDay: num(f['rentDueDay']),
-      annualHikePct: num(f['annualHikePct']) || 0,
       securityDeposit: num(f['securityDeposit']),
       depositReceived: received,
       depositMode: received > 0 ? f['depositMode'] : null,

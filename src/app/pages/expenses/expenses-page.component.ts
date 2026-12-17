@@ -20,6 +20,8 @@ import { monthKey, recentMonths } from '../../shared/months';
 import { compactInr } from '../../shared/money';
 import { IconComponent } from '../../icon/icon.component';
 import { NotificationService } from '../../services/notification.service';
+import { RentService } from '../../services/rent.service';
+import { firstValueFrom } from 'rxjs';
 
 type CategoryFilter = 'all' | ExpenseCategory;
 
@@ -34,7 +36,7 @@ export class ExpensesPageComponent {
   expenses_service = inject(ExpensesService);
   workspace = inject(WorkspaceService);
   notify = inject(NotificationService);
-
+  rent_service = inject(RentService);
   readonly ui = UI;
   readonly formatInr = formatInr;
   readonly formatDate = formatDate;
@@ -154,6 +156,7 @@ export class ExpensesPageComponent {
         await this.expenses_service.addExpense(input);
       }
 
+      await this.rent_service.load();
       this.dialog.set(null);
       this.notify.success(
         editing ? 'Expense updated successfully' : 'Expense added successfully',
@@ -175,6 +178,31 @@ export class ExpensesPageComponent {
       );
     } finally {
       this.savingExpense.set(false);
+    }
+  }
+
+  async viewBill(e: Expense) {
+    const tab = window.open('', '_blank');
+
+    if (!tab) {
+      this.notify.error('Please allow pop-ups to view the bill.');
+      return;
+    }
+
+    try {
+      const blob: any = await firstValueFrom(
+        this.expenses_service.getBill(e.id),
+      );
+
+      const url = URL.createObjectURL(blob);
+
+      tab.location.href = url;
+
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      tab.close();
+      console.error('View bill:', err);
+      this.notify.error('Could not open the uploaded bill.');
     }
   }
 

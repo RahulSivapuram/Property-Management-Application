@@ -24,6 +24,7 @@ const toView = (d: any): DueView =>
       rentAmount: d.rent_amount ?? 0,
       maintenanceAmount: d.maintenance_amount ?? 0,
       parkingAmount: d.parking_amount ?? 0,
+      utilityAmount: d.utility_amount ?? 0,
       depositPending: d.deposit_pending ?? 0,
       lastReminderAt: d.last_reminder_at ?? undefined,
       raisedAt: d.raised_at,

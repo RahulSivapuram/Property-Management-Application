@@ -81,9 +81,16 @@
         </thead>
         <tbody>
           @for (row of rows(); track row.unit.id) {
-            <tr class="border-t border-gray-100 hover:bg-gray-50/60">
+            <tr
+              class="border-t border-gray-100 hover:bg-gray-50/60"
+              (click)="router.navigate(['/units', row.unit.id])"
+            >
               <td class="px-4 py-3">
-                <p class="font-bold text-gray-900">{{ row.unit.number }}</p>
+                <a
+                  [routerLink]="['/units', row.unit.id]"
+                  class="block font-bold text-gray-900"
+                  >{{ row.unit.number }}</a
+                >
                 <p class="text-[10px] text-gray-400">
                   {{ floorLabel(row.unit.floorLevel) }}
                 </p>

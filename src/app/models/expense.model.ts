@@ -44,6 +44,9 @@ export interface Expense {
   paymentMode?: PaymentMode;
   reference?: string;
   createdAt: string;
+  billFile?: File | null;
+  removeBill?: boolean;
+  splitToTenants?: boolean;
 }
 
 export type ExpenseInput = Omit<Expense, 'id' | 'code' | 'createdAt'>;

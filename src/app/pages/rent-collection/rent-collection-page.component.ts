@@ -104,6 +104,7 @@ export class RentCollectionPageComponent {
     { label: 'Rent', align: 'text-right' },
     { label: 'Maintenance', align: 'text-right' },
     { label: 'Parking', align: 'text-right' },
+    { label: 'Utility', align: 'text-right' },
     { label: 'Deposit', align: 'text-right' },
     { label: 'Amount', align: 'text-right' },
     { label: 'Balance', align: 'text-right' },

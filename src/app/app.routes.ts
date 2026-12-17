@@ -19,6 +19,7 @@ import { MonthlyClosingPageComponent } from './pages/montlyClosing/monthly-closi
 import { TenantDetailPageComponent } from './pages/tenant-detail-page/tenant-detail-page.component';
 import { pageGuard } from './guards/page.guard';
 import { setupGuard } from './guards/setup.guard';
+import { UnitDetailPageComponent } from './pages/units/unit-detail-page.component';
 
 export const routes: Routes = [
   {
@@ -56,6 +57,7 @@ export const routes: Routes = [
         data: { page: 'buildings' },
       },
       { path: 'units', component: UnitsPageComponent, data: { page: 'units' } },
+      { path: 'units/:id', component: UnitDetailPageComponent },
       {
         path: 'tenants',
         component: TenantsPageComponent,

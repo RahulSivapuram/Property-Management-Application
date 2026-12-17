@@ -2,6 +2,7 @@ import {
   Component,
   OnInit,
   computed,
+  inject,
   input,
   output,
   signal,
@@ -18,6 +19,7 @@ import {
 import { UI } from '../../../shared/ui';
 import { todayIso } from '../../../shared/dates';
 import { NumberingMode } from '../../../models/unit.model';
+import { NotificationService } from '../../../services/notification.service';
 
 export interface BuildingOption {
   id: number;
@@ -36,6 +38,9 @@ interface Form {
   paidOn: string;
   paymentMode: PaymentMode;
   reference: string;
+  billFile: File | null;
+  removeBill: boolean;
+  splitToTenants: boolean;
 }
 
 type TextField =
@@ -61,6 +66,7 @@ export class AddExpenseDialogComponent implements OnInit {
   error = input<string | null>(null);
   save = output<ExpenseInput>();
   cancel = output<void>();
+  notify = inject(NotificationService);
 
   saving = input(false);
   readonly ui = UI;
@@ -89,6 +95,9 @@ export class AddExpenseDialogComponent implements OnInit {
         vendor: e.vendor ?? '',
         description: e.description ?? '',
         billFileName: e.billName ?? '',
+        billFile: null,
+        removeBill: false,
+        splitToTenants: !!e.splitToTenants,
         status: e.status,
         paidOn: e.paidOn ?? todayIso(),
         paymentMode: e.paymentMode ?? 'Bank transfer',
@@ -135,13 +144,31 @@ export class AddExpenseDialogComponent implements OnInit {
 
   attach(e: Event) {
     const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) this.form.update((f) => ({ ...f, billFileName: file.name }));
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024)
+      return this.notify?.error?.('File is larger than 5 MB');
+    this.form.update((f) => ({
+      ...f,
+      billFile: file,
+      billFileName: file.name,
+      removeBill: false,
+    }));
   }
 
   removeFile() {
-    this.form.update((f) => ({ ...f, billFileName: '' }));
+    this.form.update((f) => ({
+      ...f,
+      billFile: null,
+      billFileName: '',
+      removeBill: true,
+    }));
   }
-
+  setSplit(e: Event) {
+    this.form.update((f) => ({
+      ...f,
+      splitToTenants: (e.target as HTMLInputElement).checked,
+    }));
+  }
   // ---------- save ----------
 
   submit() {
@@ -171,6 +198,9 @@ export class AddExpenseDialogComponent implements OnInit {
       paidOn: today,
       paymentMode: 'Bank transfer',
       reference: '',
+      billFile: null,
+      removeBill: false,
+      splitToTenants: false,
     };
   }
 
@@ -203,6 +233,9 @@ export class AddExpenseDialogComponent implements OnInit {
       paidOn: paid ? f.paidOn : undefined,
       paymentMode: paid ? f.paymentMode : undefined,
       reference: paid ? f.reference.trim() || undefined : undefined,
+      billFile: f.billFile,
+      removeBill: f.removeBill,
+      splitToTenants: f.splitToTenants,
     };
   }
 }

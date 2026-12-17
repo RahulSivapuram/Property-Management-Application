@@ -21,19 +21,29 @@ const toExpense = (e: any): Expense =>
     reference: e.reference ?? undefined,
   }) as Expense;
 
-const toApi = (i: ExpenseInput) => ({
-  building_id: i.buildingId,
-  expense_date: i.date,
-  category: i.category,
-  amount: i.amount,
-  vendor: i.vendor ?? null,
-  description: i.description ?? null,
-  bill_file_name: i.billFileName ?? null,
-  status: i.status,
-  paid_on: i.paidOn ?? null,
-  payment_mode: i.paymentMode ?? null,
-  reference: i.reference ?? null,
-});
+const toApi = (i: ExpenseInput): FormData => {
+  const fd = new FormData();
+  const add = (k: string, v: unknown) => {
+    if (v !== undefined && v !== null && v !== '') fd.append(k, String(v));
+  };
+
+  add('building_id', i.buildingId);
+  add('expense_date', i.date);
+  add('category', i.category);
+  add('amount', i.amount);
+  add('vendor', i.vendor);
+  add('description', i.description);
+  add('status', i.status);
+  add('paid_on', i.paidOn);
+  add('payment_mode', i.paymentMode);
+  add('reference', i.reference);
+
+  fd.append('split_to_tenants', String(!!i.splitToTenants));
+  fd.append('remove_bill', String(!!i.removeBill));
+  if (i.billFile) fd.append('bill', i.billFile);
+
+  return fd;
+};
 
 @Injectable({ providedIn: 'root' })
 export class ExpensesService {
@@ -61,5 +71,11 @@ export class ExpensesService {
   async markPaid(id: number) {
     await firstValueFrom(this.http.post(`${this.base}${id}/mark_paid`, {}));
     await this.load();
+  }
+
+  getBill(id: number) {
+    return this.http.get(`${this.base}${id}/bill`, {
+      responseType: 'blob',
+    });
   }
 }

@@ -10,7 +10,7 @@ import {
 import { Unit, floorLabel } from '../../../models/unit.model';
 import { formatInr } from '../../../shared/inr.pipe';
 import { UI } from '../../../shared/ui';
-import { defaultLeaseEnd, formatDate, todayIso } from '../../../shared/dates';
+import { formatDate, todayIso } from '../../../shared/dates';
 import { tenDigitMobile } from '../../../shared/whatsapp';
 
 export interface VacantUnitOption {
@@ -35,7 +35,6 @@ interface Form {
   monthlyRent: string;
   maintenance: string;
   rentDueDay: string;
-  annualHikePct: string;
   securityDeposit: string;
   depositReceived: string;
   depositMode: DepositMode;
@@ -63,6 +62,7 @@ const STEPS = [
 ] as const;
 const num = (s: string) => Number(s.replace(/,/g, '').trim());
 const isWhole = (n: number) => Number.isInteger(n);
+const MIN_MONTHS = 3;
 
 @Component({
   selector: 'app-add-tenant-dialog',
@@ -152,7 +152,12 @@ export class AddTenantDialogComponent {
         ...f,
         monthlyRent: String(o.unit.monthlyRent),
         maintenance: String(o.unit.maintenance),
-        securityDeposit: String(o.unit.securityDeposit),
+        securityDeposit: String(
+          Math.max(
+            o.unit.securityDeposit ?? 0,
+            o.unit.monthlyRent * MIN_MONTHS,
+          ),
+        ),
         parkingCharge: String(o.unit.parkingFees ?? 0),
       }));
 
@@ -161,9 +166,13 @@ export class AddTenantDialogComponent {
   }
 
   onText(key: TextField, e: Event) {
+    const value = (e.target as HTMLInputElement).value;
     this.form.update((f) => ({
       ...f,
-      [key]: (e.target as HTMLInputElement).value,
+      [key]: value,
+      ...(key === 'monthlyRent'
+        ? { securityDeposit: String((num(value) || 0) * MIN_MONTHS) }
+        : {}),
     }));
   }
 
@@ -188,7 +197,7 @@ export class AddTenantDialogComponent {
       leaseStart,
       leaseEnd:
         !this.endTouched && leaseStart
-          ? defaultLeaseEnd(leaseStart)
+          ? this.addMonths(leaseStart, MIN_MONTHS)
           : f.leaseEnd,
     }));
   }
@@ -310,11 +319,10 @@ export class AddTenantDialogComponent {
       idType: 'Aadhaar',
       idNumber: '',
       leaseStart: start,
-      leaseEnd: defaultLeaseEnd(start),
+      leaseEnd: this.addMonths(start, MIN_MONTHS),
       monthlyRent: '',
       maintenance: '0',
       rentDueDay: '5',
-      annualHikePct: '5',
       securityDeposit: '',
       depositReceived: '0',
       depositMode: 'Bank transfer',
@@ -336,8 +344,11 @@ export class AddTenantDialogComponent {
 
     if (!f.leaseStart) e[1]['leaseStart'] = 'Pick the lease start date.';
     if (!f.leaseEnd) e[1]['leaseEnd'] = 'Pick the lease end date.';
-    else if (f.leaseStart && f.leaseEnd <= f.leaseStart)
-      e[1]['leaseEnd'] = 'The lease must end after it starts.';
+    else if (
+      f.leaseStart &&
+      f.leaseEnd < this.addMonths(f.leaseStart, MIN_MONTHS)
+    )
+      e[1]['leaseEnd'] = 'The lease must be at least 3 months.';
 
     const rent = num(f.monthlyRent);
     if (f.parkingCharge.trim() && !(num(f.parkingCharge) >= 0))
@@ -350,14 +361,14 @@ export class AddTenantDialogComponent {
     const day = num(f.rentDueDay);
     if (!isWhole(day) || day < 1 || day > 28)
       e[3]['rentDueDay'] = 'Pick a day from 1 to 28.';
-    const hike = num(f.annualHikePct);
-    if (f.annualHikePct.trim() && !(hike >= 0 && hike <= 100))
-      e[3]['annualHikePct'] = 'Enter 0 to 100.';
 
     const dep = num(f.securityDeposit);
     const got = num(f.depositReceived);
-    if (f.securityDeposit.trim() === '' || !(dep >= 0))
-      e[4]['securityDeposit'] = 'Enter the deposit (0 if none).';
+    // if (f.securityDeposit.trim() === '' || !(dep >= 0))
+    //   e[4]['securityDeposit'] = 'Enter the deposit (0 if none).';
+
+    if (!(dep > 0) || dep < rent * MIN_MONTHS)
+      e[4]['securityDeposit'] = "Deposit must be at least 3 months' rent.";
     if (!(got >= 0)) e[4]['depositReceived'] = 'Enter 0 or more.';
     else if (got > dep)
       e[4]['depositReceived'] = 'More than the deposit amount.';
@@ -385,7 +396,6 @@ export class AddTenantDialogComponent {
       monthlyRent: num(f.monthlyRent),
       maintenance: num(f.maintenance) || 0,
       rentDueDay: num(f.rentDueDay),
-      annualHikePct: num(f.annualHikePct) || 0,
       securityDeposit: num(f.securityDeposit),
       depositReceived: received,
       depositMode: received > 0 ? f.depositMode : undefined,
@@ -422,5 +432,13 @@ export class AddTenantDialogComponent {
 
   removeDepositReceipt() {
     this.depositReceiptFile = null;
+  }
+
+  addMonths(iso: string, months: number): string {
+    const [y, m, d] = iso.split('-').map(Number);
+    const lastDay = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(y, m - 1 + months, Math.min(d, lastDay)))
+      .toISOString()
+      .slice(0, 10);
   }
 }

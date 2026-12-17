@@ -111,4 +111,18 @@ export class UnitsService {
       }),
     );
   }
+
+  async updateUnit(id: number, u: Unit) {
+    return firstValueFrom(
+      this.http.patch(`/buildings/${u.buildingId}/units/${id}`, {
+        unit_number: u.number,
+        unit_type: u.type,
+        monthly_rent: u.monthlyRent,
+        maintenance_charge: u.maintenance,
+        parking_fees: u.parkingFees,
+        deposit_months: u.depositMonths,
+        status: u.status,
+      }),
+    );
+  }
 }

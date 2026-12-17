@@ -42,7 +42,6 @@ export interface Tenant {
   monthlyRent: number;
   maintenance: number;
   rentDueDay: number;
-  annualHikePct: number;
   parkingCharge: number;
 
   securityDeposit: number;

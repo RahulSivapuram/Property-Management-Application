@@ -30,19 +30,12 @@ interface Form {
   buildingId: number;
   where: 'common' | 'unit';
   unitId: number | null;
-  name: string;
-  serial: string;
   ratePerUnit: string;
   fixedCharge: string;
   openingReading: string;
 }
 
-type TextField =
-  | 'name'
-  | 'serial'
-  | 'ratePerUnit'
-  | 'fixedCharge'
-  | 'openingReading';
+type TextField = 'ratePerUnit' | 'fixedCharge' | 'openingReading';
 
 const num = (s: string) => Number(s.replace(/,/g, '').trim());
 
@@ -75,8 +68,6 @@ export class AddMeterDialogComponent implements OnInit {
     buildingId: 0,
     where: 'common',
     unitId: null,
-    name: '',
-    serial: '',
     ratePerUnit: '',
     fixedCharge: '0',
     openingReading: '0',
@@ -147,27 +138,36 @@ export class AddMeterDialogComponent implements OnInit {
   private validate(): Record<string, string> {
     const f = this.form();
     const e: Record<string, string> = {};
-    if (!f.buildingId) e['buildingId'] = 'Pick the building.';
-    if (f.where === 'unit' && !f.unitId)
+
+    if (!f.buildingId) {
+      e['buildingId'] = 'Pick the building.';
+    }
+
+    if (f.where === 'unit' && !f.unitId) {
       e['unitId'] = 'Pick the unit this meter serves.';
-    if (!f.name.trim()) e['name'] = 'Enter the meter name, e.g. TS-A101.';
-    if (!f.serial.trim()) e['serial'] = 'Enter the meter ID.';
-    if (!f.ratePerUnit.trim() || !(num(f.ratePerUnit) > 0))
+    }
+
+    if (!f.ratePerUnit.trim() || !(num(f.ratePerUnit) > 0)) {
       e['ratePerUnit'] = 'Enter the rate per unit.';
-    if (f.fixedCharge.trim() && !(num(f.fixedCharge) >= 0))
+    }
+
+    if (f.fixedCharge.trim() && !(num(f.fixedCharge) >= 0)) {
       e['fixedCharge'] = 'Enter 0 or more.';
-    if (!f.openingReading.trim() || !(num(f.openingReading) >= 0))
+    }
+
+    if (!f.openingReading.trim() || !(num(f.openingReading) >= 0)) {
       e['openingReading'] = 'Enter the reading on the meter now.';
+    }
+
     return e;
   }
 
   private toInput(): MeterInput {
     const f = this.form();
+
     return {
       buildingId: f.buildingId,
       kind: f.kind,
-      name: f.name.trim(),
-      serial: f.serial.trim(),
       unitId: f.where === 'unit' ? (f.unitId ?? undefined) : undefined,
       ratePerUnit: num(f.ratePerUnit),
       fixedCharge: num(f.fixedCharge) || 0,

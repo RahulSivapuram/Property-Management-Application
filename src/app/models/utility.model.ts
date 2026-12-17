@@ -11,8 +11,6 @@ export interface Meter {
   id: number;
   buildingId: number;
   kind: UtilityKind;
-  name: string;
-  serial: string;
   unitId?: number;
   ratePerUnit: number;
   fixedCharge: number;
@@ -37,13 +35,5 @@ export interface UtilityBill {
   billedOn: string;
 }
 
-export function meterCharge(
-  m: Pick<Meter, 'ratePerUnit' | 'fixedCharge'>,
-  units: number,
-): number {
-  if (units === 0) {
-    return m.fixedCharge;
-  }
-
-  return units * m.ratePerUnit;
-}
+export const meterCharge = (m: Meter, units: number) =>
+  units <= 15 ? m.fixedCharge : units * m.ratePerUnit;

@@ -360,22 +360,6 @@
                 <p [class]="errCls">{{ m }}</p>
               }
             </div>
-            <div>
-              <label for="r-hike" [class]="lbl">Yearly increase (%)</label>
-              <input
-                id="r-hike"
-                type="number"
-                min="0"
-                max="100"
-                step="0.5"
-                [class]="fld"
-                [value]="form().annualHikePct"
-                (input)="onText('annualHikePct', $event)"
-              />
-              @if (showErrors() && errs()["annualHikePct"]; as m) {
-                <p [class]="errCls">{{ m }}</p>
-              }
-            </div>
           </div>
           <p
             class="mt-4 rounded-lg bg-gray-50 px-3 py-2.5 text-[11px] text-gray-600"

@@ -16,7 +16,7 @@ export interface Due {
   rentAmount: number;
   maintenanceAmount: number;
   parkingAmount: number;
-
+  utilityAmount: number;
   depositPending: number;
   raisedAt: string;
   lastReminderAt?: string;

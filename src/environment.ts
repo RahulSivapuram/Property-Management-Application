@@ -8,7 +8,7 @@ export const environment = {
     gstin: '36AAJCS1234K1ZS',
   },
 
-//  webserviceurl: 'http://127.0.0.1:8000/api/v1/',
+  // webserviceurl: 'http://127.0.0.1:8000/api/v1/',
 
   webserviceurl: 'https://pma-api-jbf0.onrender.com/api/v1/',
 

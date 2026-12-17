@@ -170,7 +170,7 @@
           <tr
             class="bg-gray-50 text-[10px] font-bold uppercase tracking-wider text-gray-500"
           >
-            <th scope="col" class="px-4 py-3">Meter</th>
+            <th scope="col" class="px-4 py-3">Meter type</th>
             <th scope="col" class="px-4 py-3">Where</th>
             <th scope="col" class="px-4 py-3 text-right">Rate</th>
             <th scope="col" class="px-4 py-3 text-right">Last reading</th>
@@ -187,8 +187,17 @@
               class="border-t border-gray-100 align-middle hover:bg-gray-50/60"
             >
               <td class="px-4 py-3">
-                <p class="font-bold text-gray-900">{{ row.meter.name }}</p>
-                <p class="text-[10px] text-gray-400">{{ row.meter.serial }}</p>
+                <span
+                  class="inline-block rounded-md px-2 py-1 text-[10px] font-semibold"
+                  [class.bg-amber-50]="row.meter.kind === 'electricity'"
+                  [class.text-amber-700]="row.meter.kind === 'electricity'"
+                  [class.bg-sky-50]="row.meter.kind === 'water'"
+                  [class.text-sky-700]="row.meter.kind === 'water'"
+                >
+                  {{
+                    row.meter.kind === "electricity" ? "Electricity" : "Water"
+                  }}
+                </span>
               </td>
               <td class="px-4 py-3">
                 <p class="font-medium text-gray-900">{{ row.where }}</p>
@@ -221,7 +230,7 @@
                     placeholder="New reading"
                     class="w-28 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs tabular-nums text-gray-900 placeholder:text-gray-400 focus:border-[#a8203d] focus:outline-none focus:ring-2 focus:ring-[#a8203d]/20"
                     [value]="row.draft"
-                    [attr.aria-label]="'New reading for ' + row.meter.name"
+                    [attr.aria-label]="'New reading for meter ' + row.meter.id"
                     (input)="onDraft(row.meter.id, $event)"
                     (keydown.enter)="makeBill(row)"
                   />
